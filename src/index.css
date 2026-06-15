@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-dark-green: #0F3D36;
+  --color-primary-green: #145A50;
+  --color-secondary-green: #1B6B5F;
+  --color-gold: #C8A97E;
+  --color-light-gold: #E7D4B5;
+  --color-background: #F8F6F3;
+  --color-white: #FFFFFF;
+  --color-text-dark: #1F2937;
+  --color-text-gray: #6B7280;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-border: #E5E7EB;
+
+  --font-arabic: "Cairo", sans-serif;
+  --font-english: "Inter", sans-serif;
+
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+  --spacing-30: 120px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --shadow-card: 0 10px 30px rgba(0,0,0,.05);
+  --shadow-hover: 0 15px 40px rgba(0,0,0,.08);
+
+  --container-max: 1440px;
+  --container-content: 1280px;
+}
+
+@layer base {
+  :root {
+    --background: 40 33% 96%; /* #F8F6F3 in HSL */
+    --foreground: 215 28% 17%; /* #1F2937 in HSL */
+    --border: 220 13% 91%; /* #E5E7EB in HSL */
+    --input: 220 13% 91%;
+    --ring: 166 64% 22%; /* Primary Green */
+  }
+
+  html[lang="ar"] {
+    font-family: var(--font-arabic);
+    direction: rtl;
+  }
+
+  html[lang="en"] {
+    font-family: var(--font-english);
+    direction: ltr;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-dark);
+  }
+}
