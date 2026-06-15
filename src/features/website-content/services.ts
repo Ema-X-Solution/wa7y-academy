@@ -10,7 +10,6 @@ import {
   deleteDoc,
   doc,
   setDoc,
-  getDoc,
 } from 'firebase/firestore';
 import { logActivity } from '@/shared/services/activity-logs/activityLogs.service';
 import type {

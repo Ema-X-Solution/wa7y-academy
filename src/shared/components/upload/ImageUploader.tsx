@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { uploadService } from '@/shared/services/upload/cloudinary';
-import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Upload, X, Loader2 } from 'lucide-react';
+
 
 interface ImageUploaderProps {
   value?: string;
@@ -16,8 +16,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   folder = 'general',
   className = '' 
 }) => {
-  const { t } = useTranslation();
-  const [isUploading, setIsUploading] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 

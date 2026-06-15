@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { getCTA, updateCTA } from '../services';
-import type { CTAContent } from '../types';
+
 import { Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ImageUploader } from '@/shared/components/upload/ImageUploader';
@@ -26,7 +26,7 @@ type CTAFormValues = z.infer<typeof ctaSchema>;
 
 export const CTAForm: React.FC = () => {
   const { t } = useTranslation();
-  const [ctaId, setCTAId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [originalData, setOriginalData] = useState<any>(null);
 
@@ -40,7 +40,7 @@ export const CTAForm: React.FC = () => {
     const loadData = async () => {
       const data = await getCTA();
       if (data) {
-        setCTAId(data.id);
+
         setOriginalData(data);
         reset(data);
       }

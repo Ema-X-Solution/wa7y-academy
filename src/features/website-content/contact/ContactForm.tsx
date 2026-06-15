@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { getContactInfo, updateContactInfo } from '../services';
-import type { ContactInfoContent } from '../types';
+
 import { Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +27,7 @@ type ContactFormValues = z.infer<typeof contactSchema>;
 
 export const ContactForm: React.FC = () => {
   const { t } = useTranslation();
-  const [contactId, setContactId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [originalData, setOriginalData] = useState<any>(null);
 
@@ -39,7 +39,7 @@ export const ContactForm: React.FC = () => {
     const loadData = async () => {
       const data = await getContactInfo();
       if (data) {
-        setContactId(data.id);
+
         setOriginalData(data);
         reset(data);
       }

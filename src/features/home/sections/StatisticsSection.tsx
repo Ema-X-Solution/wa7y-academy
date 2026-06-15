@@ -1,5 +1,5 @@
-import { useRef, useEffect, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useRef } from 'react';
+import { motion } from 'framer-motion';
 import { Users, BookOpen, Star, GraduationCap } from 'lucide-react';
 import { useStatistics } from '@/features/website-content/hooks';
 import { useLanguageStore } from '@/shared/store/language.store';
@@ -17,8 +17,7 @@ export default function StatisticsSection() {
   const { data: stats, isLoading } = useStatistics();
   const { language } = useLanguageStore();
   const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef, { once: true, amount: 0.3 });
-  const isAr = language === 'ar';
+    const isAr = language === 'ar';
 
   if (isLoading) {
     return (

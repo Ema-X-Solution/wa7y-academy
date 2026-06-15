@@ -35,9 +35,9 @@ async function updateSettingDoc<T extends object>(
   const snap = await getDoc(docRef);
   
   if (snap.exists()) {
-    await updateDoc(docRef, data);
+    await updateDoc(docRef, data as any);
   } else {
-    await setDoc(docRef, data);
+    await setDoc(docRef, data as any);
   }
 
   await logActivity({

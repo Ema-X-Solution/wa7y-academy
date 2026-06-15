@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { getNavbar, updateNavbar } from '../services';
-import type { NavbarContent } from '../types';
+
 import { Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ImageUploader } from '@/shared/components/upload/ImageUploader';
@@ -24,11 +24,11 @@ type NavbarFormValues = z.infer<typeof navbarSchema>;
 
 export const NavbarForm: React.FC = () => {
   const { t } = useTranslation();
-  const [navbarId, setNavbarId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [originalData, setOriginalData] = useState<any>(null);
 
-  const { register, control, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm<NavbarFormValues>({
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm<NavbarFormValues>({
     resolver: zodResolver(navbarSchema)
   });
 
@@ -38,7 +38,7 @@ export const NavbarForm: React.FC = () => {
     const loadData = async () => {
       const data = await getNavbar();
       if (data) {
-        setNavbarId(data.id);
+
         setOriginalData(data);
         reset(data);
       }

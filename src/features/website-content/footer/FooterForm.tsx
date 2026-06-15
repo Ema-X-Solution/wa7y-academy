@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { getFooter, updateFooter } from '../services';
-import type { FooterContent } from '../types';
+
 import { Save } from 'lucide-react';
 
 const mockUser = { id: 'admin1', name: 'Admin User' };
@@ -20,7 +20,7 @@ const footerSchema = z.object({
 type FooterFormValues = z.infer<typeof footerSchema>;
 
 export const FooterForm: React.FC = () => {
-  const [footerId, setFooterId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [originalData, setOriginalData] = useState<any>(null);
 
@@ -32,7 +32,7 @@ export const FooterForm: React.FC = () => {
     const loadData = async () => {
       const data = await getFooter();
       if (data) {
-        setFooterId(data.id);
+
         setOriginalData(data);
         reset({
           descriptionAr: data.descriptionAr || '',

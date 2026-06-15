@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { getStatistics, addStatistic, updateStatistic } from '../services';
 import type { StatisticContent } from '../types';
 import { Save, Users, BookOpen, Star, GraduationCap } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+
 
 const mockUser = { id: 'admin1', name: 'Admin User' };
 
@@ -62,8 +62,7 @@ const statsFormSchema = z.object({
 type StatsFormValues = z.infer<typeof statsFormSchema>;
 
 export const StatisticsCRUD: React.FC = () => {
-  const { t } = useTranslation();
-  const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dbStats, setDbStats] = useState<StatisticContent[]>([]);
 
