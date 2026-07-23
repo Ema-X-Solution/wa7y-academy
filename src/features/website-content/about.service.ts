@@ -81,7 +81,7 @@ function createCRUDFunctions<T extends { id: string; order: number }>(collection
     previousData?: any
   ): Promise<void> => {
     const docRef = doc(db, collectionName, id);
-    await updateDoc(docRef, data);
+    await updateDoc(docRef, data as any);
     await logActivity({
       action: 'update',
       entity: entityName,

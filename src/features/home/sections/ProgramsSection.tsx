@@ -112,9 +112,9 @@ export default function ProgramsSection() {
                     <div className="group bg-white rounded-3xl overflow-hidden border border-[#E5E7EB] hover:border-[#C8A97E]/50 hover:shadow-[0_20px_60px_rgba(0,0,0,0.10)] transition-all duration-300 h-full flex flex-col">
                       {/* Course Image */}
                       <div className="relative overflow-hidden h-52 bg-gradient-to-br from-[#0F3D36]/10 to-[#C8A97E]/10">
-                        {course.featuredImage || course.icon ? (
+                        {course.featuredImage ? (
                           <img
-                            src={course.featuredImage || course.icon}
+                            src={course.featuredImage}
                             alt={isAr ? course.titleAr : course.titleEn}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
@@ -132,9 +132,7 @@ export default function ProgramsSection() {
                           {isAr ? course.titleAr : course.titleEn}
                         </h3>
                         <p className="text-[#6B7280] text-sm leading-relaxed mb-5 line-clamp-3 flex-1">
-                          {isAr
-                            ? course.shortDescriptionAr || course.descriptionAr
-                            : course.shortDescriptionEn || course.descriptionEn}
+                          {isAr ? course.shortDescriptionAr : course.shortDescriptionEn}
                         </p>
 
                         <Link

@@ -164,7 +164,7 @@ export default function PublicProgramsPage() {
                     </h3>
 
                     <p className="text-gray-500 text-xs leading-relaxed mb-4 line-clamp-2 flex-1">
-                      {isAr ? (course.shortDescriptionAr || course.descriptionAr) : (course.shortDescriptionEn || course.descriptionEn)}
+                      {isAr ? course.shortDescriptionAr : course.shortDescriptionEn}
                     </p>
 
                     {/* Metadata Specs */}

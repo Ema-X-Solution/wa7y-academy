@@ -136,27 +136,14 @@ export default function PublicContactPage() {
                   </div>
 
                   {/* Address */}
-                  {contact?.address && (
+                  {(isAr ? contact?.addressAr : contact?.addressEn) && (
                     <div className="flex items-start gap-4">
                       <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                         <MapPin size={18} />
                       </div>
                       <div>
                         <p className="text-xs text-gray-400 font-medium">{isAr ? 'العنوان' : 'Address'}</p>
-                        <p className="font-bold text-gray-800 mt-0.5">{contact.address}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Working Hours */}
-                  {contact?.workingHours && (
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                        <Clock size={18} />
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-400 font-medium">{isAr ? 'أوقات العمل' : 'Working Hours'}</p>
-                        <p className="font-bold text-gray-800 mt-0.5">{contact.workingHours}</p>
+                        <p className="font-bold text-gray-800 mt-0.5">{isAr ? contact?.addressAr : contact?.addressEn}</p>
                       </div>
                     </div>
                   )}
@@ -169,11 +156,6 @@ export default function PublicContactPage() {
                     {contact?.facebook && (
                       <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-[#0F3D36] hover:text-white flex items-center justify-center transition-colors text-gray-600">
                         <FacebookIcon size={16} />
-                      </a>
-                    )}
-                    {contact?.twitter && (
-                      <a href={contact.twitter} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-[#0F3D36] hover:text-white flex items-center justify-center transition-colors text-gray-600">
-                        <TwitterIcon size={16} />
                       </a>
                     )}
                     {contact?.instagram && (
