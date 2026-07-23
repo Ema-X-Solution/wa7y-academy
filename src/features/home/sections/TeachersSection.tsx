@@ -1,22 +1,18 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { FacebookIcon, WhatsAppIcon } from '@/shared/components/ui/SocialIcons';
 import { useFeaturedTeachers } from '@/features/website-content/hooks';
 import { useLanguageStore } from '@/shared/store/language.store';
+import { TeacherCard } from '@/features/teachers/components/TeacherCard';
 
 function TeacherSkeleton() {
   return (
-    <div className="bg-white rounded-3xl overflow-hidden animate-pulse">
-      <div className="w-full aspect-square bg-gray-200" />
-      <div className="p-5 space-y-3">
+    <div className="bg-white rounded-3xl overflow-hidden animate-pulse p-4 space-y-4 border border-gray-100">
+      <div className="w-full aspect-square bg-gray-200 rounded-2xl" />
+      <div className="space-y-2">
         <div className="h-5 w-3/4 bg-gray-200 rounded-lg" />
         <div className="h-4 w-1/2 bg-gray-100 rounded-lg" />
-        <div className="flex gap-2">
-          <div className="h-8 w-8 rounded-full bg-gray-200" />
-          <div className="h-8 w-8 rounded-full bg-gray-200" />
-        </div>
       </div>
     </div>
   );
@@ -27,20 +23,45 @@ export default function TeachersSection() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
 
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const slideRef = useRef<HTMLDivElement>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [itemsPerView, setItemsPerView] = useState(4);
 
-  const handlePrev = () => setCurrentSlide((p) => Math.max(p - 1, 0));
-  const handleNext = () => setCurrentSlide((p) => Math.min(p + 1, (teachers?.length ?? 1) - 1));
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth < 640) setItemsPerView(1);
+      else if (window.innerWidth < 768) setItemsPerView(2);
+      else if (window.innerWidth < 1024) setItemsPerView(3);
+      else setItemsPerView(4);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
-  const containerVariants = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.08 } },
+  // Reset index when itemsPerView changes
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [itemsPerView]);
+
+  const total = teachers?.length ?? 0;
+  const maxIndex = Math.max(0, total - itemsPerView);
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => Math.max(prev - 1, 0));
   };
-  const itemVariants = {
-    hidden: { opacity: 0, y: 24 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
   };
+
+  // Calculate translation: each card is 100% / itemsPerView wide
+  const cardWidthPercent = 100 / itemsPerView;
+  const translateX = isAr
+    ? currentIndex * cardWidthPercent
+    : -currentIndex * cardWidthPercent;
+
+  const canGoPrev = isAr ? currentIndex < maxIndex : currentIndex > 0;
+  const canGoNext = isAr ? currentIndex > 0 : currentIndex < maxIndex;
 
   return (
     <section className="py-20 bg-[#F8F6F3]">
@@ -66,8 +87,10 @@ export default function TeachersSection() {
         </motion.div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {[1, 2, 3, 4, 5].map((i) => <TeacherSkeleton key={i} />)}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <TeacherSkeleton key={i} />
+            ))}
           </div>
         ) : isError ? (
           <div className="text-center py-10 text-[#6B7280]">
@@ -75,154 +98,72 @@ export default function TeachersSection() {
           </div>
         ) : !teachers || teachers.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-[#6B7280] text-lg">{isAr ? 'لا يوجد معلمون متاحون حالياً' : 'No teachers available yet'}</p>
+            <p className="text-[#6B7280] text-lg">
+              {isAr ? 'لا يوجد معلمون متاحون حالياً' : 'No teachers available yet'}
+            </p>
           </div>
         ) : (
-          <>
-            {/* Desktop & Tablet: Grid */}
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true }}
-              className="hidden sm:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
-            >
-              {teachers.map((teacher) => (
-                <motion.div
-                  key={teacher.id}
-                  variants={itemVariants}
-                  className="group bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.10)] transition-all duration-300"
-                >
-                  {/* Photo */}
-                  <div className="relative overflow-hidden aspect-square bg-gray-100">
-                    {teacher.image ? (
-                      <img
-                        src={teacher.image}
-                        alt={isAr ? teacher.nameAr : teacher.nameEn}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#0F3D36]/20 to-[#0F3D36]/40 flex items-center justify-center">
-                        <span className="text-5xl">👤</span>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F3D36]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative">
+            {/* Carousel Viewport */}
+            <div className="overflow-hidden">
+              <motion.div
+                className="flex"
+                animate={{ x: `${translateX}%` }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              >
+                {teachers.map((teacher) => (
+                  <div
+                    key={teacher.id}
+                    className="flex-shrink-0 px-3"
+                    style={{ width: `${cardWidthPercent}%` }}
+                  >
+                    <TeacherCard teacher={teacher} />
                   </div>
+                ))}
+              </motion.div>
+            </div>
 
-                  {/* Info */}
-                  <div className="p-4">
-                    <h3 className="font-bold text-[#1F2937] text-sm mb-0.5 line-clamp-1">
-                      {isAr ? teacher.nameAr : teacher.nameEn}
-                    </h3>
-                    <p className="text-[#C8A97E] text-xs font-medium mb-3 line-clamp-1">
-                      {isAr ? teacher.titleAr : teacher.titleEn}
-                    </p>
-                    {/* Social */}
-                    <div className="flex items-center gap-2">
-                      {teacher.facebook && (
-                        <a
-                          href={teacher.facebook}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-7 h-7 rounded-full bg-[#0F3D36]/10 text-[#0F3D36] flex items-center justify-center hover:bg-[#0F3D36] hover:text-white transition-colors"
-                        >
-                          <FacebookIcon size={13} />
-                        </a>
-                      )}
-                      {teacher.whatsapp && (
-                        <a
-                          href={`https://wa.me/${teacher.whatsapp.replace(/\D/g, '')}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-7 h-7 rounded-full bg-[#0F3D36]/10 text-[#0F3D36] flex items-center justify-center hover:bg-[#25D366] hover:text-white transition-colors"
-                        >
-                          <WhatsAppIcon size={13} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Mobile: Carousel */}
-            <div className="sm:hidden relative">
-              <div className="overflow-hidden" ref={slideRef}>
-                <motion.div
-                  className="flex"
-                  animate={{ x: `${-currentSlide * 100}%` }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                >
-                  {teachers.map((teacher) => (
-                    <div key={teacher.id} className="min-w-full px-4">
-                      <div className="bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] max-w-xs mx-auto">
-                        <div className="aspect-square bg-gray-100">
-                          {teacher.image && (
-                            <img
-                              src={teacher.image}
-                              alt={isAr ? teacher.nameAr : teacher.nameEn}
-                              className="w-full h-full object-cover object-top"
-                            />
-                          )}
-                        </div>
-                        <div className="p-4 text-center">
-                          <h3 className="font-bold text-[#1F2937] text-base mb-1">
-                            {isAr ? teacher.nameAr : teacher.nameEn}
-                          </h3>
-                          <p className="text-[#C8A97E] text-sm font-medium mb-3">
-                            {isAr ? teacher.titleAr : teacher.titleEn}
-                          </p>
-                          <div className="flex items-center justify-center gap-2">
-                            {teacher.facebook && (
-                              <a href={teacher.facebook} target="_blank" rel="noopener noreferrer"
-                                className="w-8 h-8 rounded-full bg-[#0F3D36]/10 text-[#0F3D36] flex items-center justify-center">
-                                <FacebookIcon size={14} />
-                              </a>
-                            )}
-                            {teacher.whatsapp && (
-                              <a href={`https://wa.me/${teacher.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
-                                className="w-8 h-8 rounded-full bg-[#0F3D36]/10 text-[#0F3D36] flex items-center justify-center">
-                                <WhatsAppIcon size={14} />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </motion.div>
-              </div>
-
-              {/* Carousel Controls */}
-              <div className="flex items-center justify-center gap-4 mt-6">
+            {/* Navigation Controls */}
+            {total > itemsPerView && (
+              <div className="flex items-center justify-center gap-4 mt-8">
+                {/* Prev */}
                 <button
-                  onClick={handlePrev}
-                  disabled={currentSlide === 0}
+                  onClick={isAr ? handleNext : handlePrev}
+                  disabled={!canGoPrev}
                   className="w-10 h-10 rounded-full bg-white border border-[#E5E7EB] text-[#0F3D36] flex items-center justify-center disabled:opacity-40 hover:bg-[#0F3D36] hover:text-white transition-colors shadow-sm"
+                  aria-label="Previous"
                 >
-                  <ChevronRight size={18} />
+                  <ChevronRight size={20} />
                 </button>
-                <div className="flex gap-1.5">
-                  {teachers.map((_, i) => (
+
+                {/* Dots */}
+                <div className="flex gap-2">
+                  {Array.from({ length: maxIndex + 1 }).map((_, i) => (
                     <button
                       key={i}
-                      onClick={() => setCurrentSlide(i)}
-                      className={`rounded-full transition-all ${
-                        i === currentSlide ? 'w-6 h-2 bg-[#0F3D36]' : 'w-2 h-2 bg-[#E5E7EB]'
+                      onClick={() => setCurrentIndex(i)}
+                      className={`rounded-full transition-all duration-300 ${
+                        i === currentIndex
+                          ? 'w-7 h-2.5 bg-[#0F3D36]'
+                          : 'w-2.5 h-2.5 bg-[#E5E7EB] hover:bg-gray-300'
                       }`}
+                      aria-label={`Go to slide ${i + 1}`}
                     />
                   ))}
                 </div>
+
+                {/* Next */}
                 <button
-                  onClick={handleNext}
-                  disabled={currentSlide === teachers.length - 1}
+                  onClick={isAr ? handlePrev : handleNext}
+                  disabled={!canGoNext}
                   className="w-10 h-10 rounded-full bg-white border border-[#E5E7EB] text-[#0F3D36] flex items-center justify-center disabled:opacity-40 hover:bg-[#0F3D36] hover:text-white transition-colors shadow-sm"
+                  aria-label="Next"
                 >
-                  <ChevronLeft size={18} />
+                  <ChevronLeft size={20} />
                 </button>
               </div>
-            </div>
-          </>
+            )}
+          </div>
         )}
 
         {/* View All */}
@@ -231,11 +172,11 @@ export default function TeachersSection() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-center mt-10"
+            className="text-center mt-12"
           >
             <Link
               to="/teachers"
-              className="inline-flex items-center gap-2 border border-[#0F3D36] text-[#0F3D36] hover:bg-[#0F3D36] hover:text-white font-semibold px-8 py-3 rounded-[12px] transition-all duration-200 text-sm"
+              className="inline-flex items-center gap-2 border border-[#0F3D36] text-[#0F3D36] hover:bg-[#0F3D36] hover:text-white font-semibold px-8 py-3.5 rounded-[12px] transition-all duration-200 text-sm shadow-sm"
             >
               {isAr ? 'عرض جميع المعلمين' : 'View All Teachers'}
               <ChevronLeft size={16} className={isAr ? '' : 'rotate-180'} />

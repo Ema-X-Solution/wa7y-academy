@@ -13,7 +13,9 @@ const mockUser = { id: 'admin1', name: 'Admin User' };
 
 
 const navbarSchema = z.object({
-  academyName: z.string().min(1, 'Academy Name is required'),
+  academyName: z.string().optional(),
+  academyNameAr: z.string().min(1, 'اسم الأكاديمية بالعربية مطلوب'),
+  academyNameEn: z.string().min(1, 'Academy name in English is required'),
   logo: z.string().optional(),
   showLanguageSwitcher: z.boolean(),
   showRegisterButton: z.boolean(),
@@ -48,9 +50,11 @@ export const NavbarForm: React.FC = () => {
   }, [reset]);
 
   const onSubmit = async (data: NavbarFormValues) => {
-    await updateNavbar(data, mockUser, originalData);
-    setOriginalData({ ...originalData, ...data });
-    alert('Navbar configuration saved successfully!');
+    // Keep academyName in sync with Arabic name for backward compat
+    const payload = { ...data, academyName: data.academyNameAr || data.academyName };
+    await updateNavbar(payload, mockUser, originalData);
+    setOriginalData({ ...originalData, ...payload });
+    alert('Navbar configuration saved successfully!');;
   };
 
   if (loading) return <div>{t('common.loading')}</div>;
@@ -71,9 +75,14 @@ export const NavbarForm: React.FC = () => {
       <form className="space-y-6">
         <div className="grid grid-cols-2 gap-6 border-b pb-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Academy Name</label>
-            <input {...register('academyName')} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" />
-            {errors.academyName && <p className="text-red-500 text-xs mt-1">{errors.academyName.message}</p>}
+            <label className="block text-sm font-medium text-gray-700">اسم الأكاديمية (عربي)</label>
+            <input {...register('academyNameAr')} placeholder="مثال: وحي أكاديمي" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" dir="rtl" />
+            {errors.academyNameAr && <p className="text-red-500 text-xs mt-1">{errors.academyNameAr.message}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Academy Name (English)</label>
+            <input {...register('academyNameEn')} placeholder="e.g. Wahy Academy" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" dir="ltr" />
+            {errors.academyNameEn && <p className="text-red-500 text-xs mt-1">{errors.academyNameEn.message}</p>}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Logo Image</label>

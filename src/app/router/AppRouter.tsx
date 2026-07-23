@@ -8,15 +8,28 @@ import PlaceholderPage from '@/features/dashboard/components/PlaceholderPage';
 
 // Public pages
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'));
+const AboutPage = lazy(() => import('@/features/about/pages/AboutPage'));
+const PublicTeachersPage = lazy(() => import('@/features/teachers/pages/PublicTeachersPage'));
+const PublicEnrollmentPage = lazy(() => import('@/features/enrollments/pages/PublicEnrollmentPage'));
+const PublicContactPage = lazy(() => import('@/features/website-content/pages/PublicContactPage'));
+const PublicLegalPage = lazy(() => import('@/features/website-content/pages/PublicLegalPage'));
 
 // Auth pages
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 
 // Dashboard pages
 const OverviewPage = lazy(() => import('@/features/dashboard/overview/OverviewPage'));
-const WebsiteContentPage = lazy(() => import('@/features/website-content/pages/WebsiteContentPage'));
+const EnrollmentsCRUD = lazy(() => import('@/features/enrollments/components/EnrollmentsCRUD'));
+const ContactMessagesCRUD = lazy(() => import('@/features/website-content/components/ContactMessagesCRUD'));
+const HomePageCMS = lazy(() => import('@/features/website-content/pages/HomePageCMS'));
+const AboutPageCMS = lazy(() => import('@/features/website-content/about-page/AboutPageCMS'));
+const GlobalContentCMS = lazy(() => import('@/features/website-content/pages/GlobalContentCMS'));
+const LegalCMS = lazy(() => import('@/features/website-content/components/LegalCMS'));
 const SettingsPage = lazy(() => import('@/features/settings/pages/SettingsPage').then(module => ({ default: module.SettingsPage })));
 const CoursesPage = lazy(() => import('@/features/courses/pages/CoursesPage'));
+const CourseFormPage = lazy(() => import('@/features/courses/pages/CourseFormPage'));
+const PublicCourseDetailPage = lazy(() => import('@/features/courses/pages/PublicCourseDetailPage'));
+const PublicProgramsPage = lazy(() => import('@/features/courses/pages/PublicProgramsPage'));
 const TeachersPage = lazy(() => import('@/features/teachers/pages/TeachersPage'));
 
 function PageLoader() {
@@ -40,16 +53,18 @@ export default function AppRouter() {
         {/* ─── Public Routes ─── */}
         <Route element={<MainLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="/about" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">About Page — Coming Soon</div>} />
-          <Route path="/teachers" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Teachers — Coming Soon</div>} />
+
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/teachers" element={<PublicTeachersPage />} />
           <Route path="/teachers/:id" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Teacher Detail — Coming Soon</div>} />
-          <Route path="/programs" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Programs — Coming Soon</div>} />
-          <Route path="/courses/:id" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Course Detail — Coming Soon</div>} />
-          <Route path="/contact" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Contact — Coming Soon</div>} />
+          <Route path="/programs" element={<PublicProgramsPage />} />
+          <Route path="/courses/:id" element={<PublicCourseDetailPage />} />
+          <Route path="/checkout" element={<PublicEnrollmentPage />} />
+          <Route path="/contact" element={<PublicContactPage />} />
+          <Route path="/privacy" element={<PublicLegalPage type="privacy" />} />
+          <Route path="/terms" element={<PublicLegalPage type="terms" />} />
           <Route path="/faq" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">FAQ — Coming Soon</div>} />
           <Route path="/search" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Search — Coming Soon</div>} />
-          <Route path="/privacy" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Privacy Policy — Coming Soon</div>} />
-          <Route path="/terms" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Terms — Coming Soon</div>} />
           <Route path="/success" element={<div className="pt-24 text-center text-2xl text-[#0F3D36]">Success — Coming Soon</div>} />
         </Route>
 
@@ -66,14 +81,7 @@ export default function AppRouter() {
             <Route path="/dashboard" element={<OverviewPage />} />
             <Route
               path="/dashboard/enrollments"
-              element={
-                <PlaceholderPage
-                  titleAr="التسجيلات" titleEn="Enrollments"
-                  descriptionAr="إدارة تسجيلات الطلاب في البرامج والدورات"
-                  descriptionEn="Manage student enrollments across programs and courses"
-                  icon="🎓"
-                />
-              }
+              element={<EnrollmentsCRUD />}
             />
             <Route
               path="/dashboard/teachers"
@@ -84,15 +92,12 @@ export default function AppRouter() {
               element={<CoursesPage />}
             />
             <Route
-              path="/dashboard/users"
-              element={
-                <PlaceholderPage
-                  titleAr="المستخدمون" titleEn="Users"
-                  descriptionAr="إدارة حسابات المستخدمين والطلاب"
-                  descriptionEn="Manage user and student accounts"
-                  icon="👥"
-                />
-              }
+              path="/dashboard/courses/create"
+              element={<CourseFormPage />}
+            />
+            <Route
+              path="/dashboard/courses/:id/edit"
+              element={<CourseFormPage />}
             />
             <Route
               path="/dashboard/admins"
@@ -105,20 +110,17 @@ export default function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/dashboard/content"
-              element={<WebsiteContentPage />}
-            />
+            <Route path="/dashboard/content">
+              <Route path="home" element={<HomePageCMS />} />
+              <Route path="about" element={<AboutPageCMS />} />
+              <Route path="global" element={<GlobalContentCMS />} />
+              <Route path="privacy" element={<LegalCMS type="privacy" />} />
+              <Route path="terms" element={<LegalCMS type="terms" />} />
+              <Route index element={<Navigate to="/dashboard/content/home" replace />} />
+            </Route>
             <Route
               path="/dashboard/contact"
-              element={
-                <PlaceholderPage
-                  titleAr="رسائل التواصل" titleEn="Contact Messages"
-                  descriptionAr="عرض ومتابعة رسائل الزوار والطلاب"
-                  descriptionEn="View and track visitor and student messages"
-                  icon="✉️"
-                />
-              }
+              element={<ContactMessagesCRUD />}
             />
             <Route
               path="/dashboard/testimonials"

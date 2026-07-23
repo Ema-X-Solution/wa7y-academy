@@ -54,17 +54,73 @@
   }
 
   html[lang="ar"] {
-    font-family: var(--font-arabic);
+    font-family: 'Cairo', sans-serif;
     direction: rtl;
   }
 
+  /* Guarantee Cairo is inherited by all elements in Arabic mode */
+  html[lang="ar"] body,
+  html[lang="ar"] *,
+  html[lang="ar"] input,
+  html[lang="ar"] button,
+  html[lang="ar"] select,
+  html[lang="ar"] textarea {
+    font-family: 'Cairo', sans-serif;
+  }
+
   html[lang="en"] {
-    font-family: var(--font-english);
+    font-family: 'Inter', sans-serif;
     direction: ltr;
+  }
+
+  html[lang="en"] body,
+  html[lang="en"] *,
+  html[lang="en"] input,
+  html[lang="en"] button,
+  html[lang="en"] select,
+  html[lang="en"] textarea {
+    font-family: 'Inter', sans-serif;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-text-dark);
+    /* overflow-x: clip prevents horizontal scroll from framer-motion x-animations
+       without creating a scroll container (unlike overflow-x: hidden),
+       so position:sticky/fixed elements continue to work normally */
+    overflow-x: clip;
   }
+}
+
+/* Utility: hide scrollbar while keeping scroll functionality (for horizontal tab bars) */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE/Edge */
+  scrollbar-width: none;     /* Firefox */
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Chrome/Safari/Opera */
+}
+
+/* Premium stylized thin horizontal scrollbar for tabs */
+.scrollbar-premium {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #C8A97E #F1EFEA;
+}
+.scrollbar-premium::-webkit-scrollbar {
+  height: 5px;
+}
+.scrollbar-premium::-webkit-scrollbar-track {
+  background: #F1EFEA;
+  border-radius: 9999px;
+}
+.scrollbar-premium::-webkit-scrollbar-thumb {
+  background: #C8A97E;
+  border-radius: 9999px;
+}
+.scrollbar-premium::-webkit-scrollbar-thumb:hover {
+  background: #0F3D36;
 }

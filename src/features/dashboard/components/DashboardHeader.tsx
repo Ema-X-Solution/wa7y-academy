@@ -1,9 +1,10 @@
 import { useLocation } from 'react-router-dom';
-import { Bell, Menu, Globe } from 'lucide-react';
+import { Menu, Globe } from 'lucide-react';
 import { useSidebarStore } from '@/shared/store/sidebar.store';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useTranslation } from 'react-i18next';
+import AdminNotificationsDropdown from '@/features/courses/components/AdminNotificationsDropdown';
 
 // Breadcrumb label map
 const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
@@ -23,7 +24,7 @@ const ROUTE_LABELS: Record<string, { ar: string; en: string }> = {
 };
 
 export default function DashboardHeader() {
-  const { toggle } = useSidebarStore();
+  const { toggle, toggleMobile } = useSidebarStore();
   const { user } = useAuthStore();
   const { language, setLanguage } = useLanguageStore();
   const { i18n } = useTranslation();
@@ -39,11 +40,12 @@ export default function DashboardHeader() {
   };
 
   return (
-    <header className="h-20 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-6 flex-shrink-0">
+    <header className="h-16 md:h-20 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-4 md:px-6 flex-shrink-0">
       {/* Left: Mobile menu + Page Title */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
+        {/* Mobile hamburger — opens the drawer */}
         <button
-          onClick={toggle}
+          onClick={toggleMobile}
           className="lg:hidden w-9 h-9 rounded-xl bg-[#F8F6F3] text-[#6B7280] flex items-center justify-center hover:bg-[#E5E7EB] transition-colors"
         >
           <Menu size={18} />
@@ -69,11 +71,8 @@ export default function DashboardHeader() {
           <span>{language === 'ar' ? 'EN' : 'AR'}</span>
         </button>
 
-        {/* Notifications */}
-        <button className="relative w-9 h-9 rounded-xl bg-[#F8F6F3] text-[#6B7280] flex items-center justify-center hover:bg-[#E5E7EB] transition-colors">
-          <Bell size={18} />
-          <span className="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-[#DC2626]" />
-        </button>
+        {/* Dynamic Admin Notifications Dropdown */}
+        <AdminNotificationsDropdown />
 
         {/* Avatar */}
         <div className="flex items-center gap-2.5">

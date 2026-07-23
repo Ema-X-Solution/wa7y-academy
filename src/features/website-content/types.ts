@@ -1,6 +1,8 @@
 export interface NavbarContent {
   id: string;
   academyName: string;
+  academyNameAr: string;
+  academyNameEn: string;
   logo: string;
   menuItems: {
     labelAr: string;

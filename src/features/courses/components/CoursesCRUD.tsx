@@ -1,47 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { getCourses, addCourse, updateCourse, deleteCourse } from '../services';
-import type { Course } from '../types';
-import { Plus, Edit2, Trash2, GripVertical } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { getCourses, deleteCourse } from '../services/courses.service';
+import type { FullCourse } from '../types/course.types';
+import { Plus, Edit2, Trash2, GripVertical, Search, ExternalLink, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ImageUploader } from '@/shared/components/upload/ImageUploader';
 
 const mockUser = { id: 'admin1', name: 'Admin User' };
 
-const courseSchema = z.object({
-  titleAr: z.string().min(1, 'Arabic title is required'),
-  titleEn: z.string().min(1, 'English title is required'),
-  descriptionAr: z.string().min(1, 'Arabic description is required'),
-  descriptionEn: z.string().min(1, 'English description is required'),
-  icon: z.string().min(1, 'Image/Icon is required'),
-  isFeatured: z.boolean(),
-  order: z.number().int(),
-});
-
-type CourseFormValues = z.infer<typeof courseSchema>;
-
 export const CoursesCRUD: React.FC = () => {
   const { t } = useTranslation();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [courses, setCourses] = useState<FullCourse[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<CourseFormValues>({
-    resolver: zodResolver(courseSchema),
-    defaultValues: {
-      titleAr: '',
-      titleEn: '',
-      descriptionAr: '',
-      descriptionEn: '',
-      icon: '',
-      isFeatured: false,
-      order: 0,
-    }
-  });
-
-  const iconValue = watch('icon');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [deletingCourse, setDeletingCourse] = useState<FullCourse | null>(null);
 
   const loadCourses = async () => {
     setLoading(true);
@@ -54,168 +26,158 @@ export const CoursesCRUD: React.FC = () => {
     loadCourses();
   }, []);
 
-  const onSubmit = async (data: CourseFormValues) => {
-    if (editingId) {
-      const prevData = courses.find(c => c.id === editingId);
-      await updateCourse(editingId, data, mockUser, prevData);
-    } else {
-      await addCourse(data, mockUser);
-    }
-    reset();
-    setEditingId(null);
+  const confirmDelete = async () => {
+    if (!deletingCourse) return;
+    await deleteCourse(deletingCourse.id, mockUser, deletingCourse);
+    setDeletingCourse(null);
     loadCourses();
   };
 
-  const handleEdit = (course: Course) => {
-    setEditingId(course.id);
-    reset({
-      titleAr: course.titleAr,
-      titleEn: course.titleEn,
-      descriptionAr: course.descriptionAr,
-      descriptionEn: course.descriptionEn,
-      icon: course.icon,
-      isFeatured: course.isFeatured,
-      order: course.order,
-    });
-  };
-
-  const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this course?')) {
-      const prevData = courses.find(c => c.id === id);
-      await deleteCourse(id, mockUser, prevData);
-      loadCourses();
-    }
-  };
+  const filteredCourses = courses.filter(course =>
+    (course.titleAr && course.titleAr.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (course.titleEn && course.titleEn.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-      <div className="p-6 border-b border-gray-200">
-        <h2 className="text-xl font-semibold mb-4">
-          {editingId ? 'Edit Course' : 'Add New Course'}
-        </h2>
-        
-        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-6 rounded-md">
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Course Image / Icon</label>
-            <ImageUploader 
-              value={iconValue}
-              onChange={(url) => setValue('icon', url, { shouldValidate: true })}
-              folder="courses"
-              className="max-w-xs"
-            />
-            {errors.icon && <p className="text-red-500 text-xs mt-1">{errors.icon.message}</p>}
-          </div>
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      {/* Table Action Bar */}
+      <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gray-50/50">
+        <div className="relative flex-1 max-w-md w-full">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="بحث عن دورة..."
+            className="w-full ps-10 pe-4 py-2 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Arabic Title</label>
-            <input {...register('titleAr')} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white" />
-            {errors.titleAr && <p className="text-red-500 text-xs mt-1">{errors.titleAr.message}</p>}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">English Title</label>
-            <input {...register('titleEn')} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white" />
-            {errors.titleEn && <p className="text-red-500 text-xs mt-1">{errors.titleEn.message}</p>}
-          </div>
-          
-          <div className="md:col-span-2 grid grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Arabic Description</label>
-              <textarea {...register('descriptionAr')} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white" />
-              {errors.descriptionAr && <p className="text-red-500 text-xs mt-1">{errors.descriptionAr.message}</p>}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">English Description</label>
-              <textarea {...register('descriptionEn')} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white" />
-              {errors.descriptionEn && <p className="text-red-500 text-xs mt-1">{errors.descriptionEn.message}</p>}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Order</label>
-            <input type="number" {...register('order', { valueAsNumber: true })} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border bg-white" />
-            {errors.order && <p className="text-red-500 text-xs mt-1">{errors.order.message}</p>}
-          </div>
-          
-          <div className="flex items-center mt-6">
-            <input type="checkbox" {...register('isFeatured')} className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-            <label className="ml-2 block text-sm text-gray-900 font-medium">Show on Home Page (Featured)</label>
-          </div>
-          
-          <div className="md:col-span-2 flex justify-end gap-2 mt-4 pt-4 border-t border-gray-200">
-            {editingId && (
-              <button 
-                type="button" 
-                onClick={() => { setEditingId(null); reset(); }}
-                className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-            )}
-            <button 
-              type="submit"
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none flex items-center gap-2"
-            >
-              {editingId ? <><Edit2 size={16} /> Update Course</> : <><Plus size={16} /> Add Course</>}
-            </button>
-          </div>
-        </form>
+        <button
+          onClick={() => navigate('/dashboard/courses/create')}
+          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors"
+        >
+          <Plus size={18} /> إضافة دورة جديدة
+        </button>
       </div>
 
+      {/* Courses List Table */}
       {loading ? (
-        <div className="text-center py-10">{t('common.loading')}</div>
+        <div className="text-center py-16 text-gray-500">جاري تحميل الدورات...</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Featured</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-6 py-3.5 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider">التريب</th>
+                <th className="px-6 py-3.5 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider w-[320px] max-w-[320px]">الدورة</th>
+                <th className="px-6 py-3.5 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider">النوع والتصنيف</th>
+                <th className="px-6 py-3.5 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider">السعر</th>
+                <th className="px-6 py-3.5 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider">الحالة</th>
+                <th className="px-6 py-3.5 text-end text-xs font-semibold text-gray-500 uppercase tracking-wider">إجراءات</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {courses.map((course) => (
-                <tr key={course.id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 flex items-center gap-2">
-                    <GripVertical size={16} className="text-gray-400 cursor-move" />
-                    {course.order}
+              {filteredCourses.map((course) => (
+                <tr key={course.id} className="hover:bg-gray-50/80 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <div className="flex items-center gap-2">
+                      <GripVertical size={16} className="text-gray-400" />
+                      <span>{course.order || 1}</span>
+                    </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 h-10 w-10">
-                        <img className="h-10 w-10 rounded object-cover" src={course.icon} alt="" />
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">{course.titleAr}</div>
-                        <div className="text-sm text-gray-500">{course.titleEn}</div>
+                  <td className="px-6 py-4 w-[320px] max-w-[320px]">
+                    <div className="flex items-center gap-3">
+                      {course.featuredImage ? (
+                        <img className="h-10 w-14 rounded-lg object-cover border border-gray-200 flex-shrink-0" src={course.featuredImage} alt="" />
+                      ) : (
+                        <div className="h-10 w-14 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm flex-shrink-0">📖</div>
+                      )}
+                      <div className="truncate">
+                        <div className="text-sm font-bold text-[#0F3D36] truncate" title={course.titleAr || course.titleEn}>
+                          {course.titleAr || course.titleEn}
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${course.isFeatured ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
-                      {course.isFeatured ? 'Yes' : 'No'}
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <span className="inline-block bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-medium">
+                      {course.type || 'individual'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button onClick={() => handleEdit(course)} className="text-indigo-600 hover:text-indigo-900 mr-4">
-                      <Edit2 size={18} />
-                    </button>
-                    <button onClick={() => handleDelete(course.id)} className="text-red-600 hover:text-red-900">
-                      <Trash2 size={18} />
-                    </button>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                    {course.isFree ? 'مجانية' : `${course.price} ${course.currency || 'ر.س'}`}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${course.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                      {course.status === 'published' ? 'منشور' : 'مسودة'}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => window.open(`/courses/${course.id}`, '_blank')}
+                        className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-gray-100 rounded-lg transition-colors"
+                        title="معاينة الدورة"
+                      >
+                        <ExternalLink size={18} />
+                      </button>
+                      <button
+                        onClick={() => navigate(`/dashboard/courses/${course.id}/edit`)}
+                        className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        title="تعديل"
+                      >
+                        <Edit2 size={18} />
+                      </button>
+                      <button
+                        onClick={() => setDeletingCourse(course)}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="حذف"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
-              {courses.length === 0 && (
+              {filteredCourses.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-6 py-10 text-center text-sm text-gray-500">
-                    No courses found. Add your first course above.
+                  <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
+                    لا توجد دورات حالياً. اضغط "إضافة دورة جديدة" للبدء.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingCourse && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900 mb-2">حذف الدورة التعليمية</h3>
+            <p className="text-sm text-gray-600 mb-6">
+              هل أنت تأكد من رغبتك في حذف <strong className="text-gray-900">{deletingCourse.titleAr}</strong>؟ لا يمكن التراجع عن هذا الإجراء.
+            </p>
+            <div className="flex justify-center gap-3">
+              <button
+                onClick={() => setDeletingCourse(null)}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                إلغاء
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-5 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700"
+              >
+                نعم، احذف
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -1,14 +1,14 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Users, BookOpen, GraduationCap, MessageSquare,
-  Settings, Image, Activity, HelpCircle,
-  ChevronLeft, ChevronRight, LogOut, Globe, Star,
+  Settings, ChevronLeft, ChevronRight, LogOut, Globe, ShieldCheck, FileText,
 } from 'lucide-react';
 import { useSidebarStore } from '@/shared/store/sidebar.store';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { logout } from '@/firebase/auth.service';
 import { useLanguageStore } from '@/shared/store/language.store';
+import { useEffect } from 'react';
 
 interface NavItem {
   labelAr: string;
@@ -26,20 +26,16 @@ const NAV_ITEMS: NavItem[] = [
   // Management
   { labelAr: 'التسجيلات', labelEn: 'Enrollments', path: '/dashboard/enrollments', icon: <GraduationCap size={20} />, group: 'management' },
   { labelAr: 'المعلمون', labelEn: 'Teachers', path: '/dashboard/teachers', icon: <Users size={20} />, group: 'management' },
-  { labelAr: 'البرامج', labelEn: 'Programs', path: '/dashboard/courses', icon: <BookOpen size={20} />, group: 'management' },
-  { labelAr: 'المستخدمون', labelEn: 'Users', path: '/dashboard/users', icon: <Users size={20} />, group: 'management', roles: ['super_admin', 'admin'] },
+  { labelAr: 'البرامج والدورات', labelEn: 'Programs', path: '/dashboard/courses', icon: <BookOpen size={20} />, group: 'management' },
   { labelAr: 'المشرفون', labelEn: 'Admins', path: '/dashboard/admins', icon: <Users size={20} />, group: 'management', roles: ['super_admin'] },
 
   // Content
-  { labelAr: 'محتوى الموقع', labelEn: 'Website Content', path: '/dashboard/content', icon: <Globe size={20} />, group: 'content' },
-  { labelAr: 'الرسائل', labelEn: 'Messages', path: '/dashboard/contact', icon: <MessageSquare size={20} />, group: 'content' },
-  { labelAr: 'الشهادات', labelEn: 'Testimonials', path: '/dashboard/testimonials', icon: <Star size={20} />, group: 'content' },
-  { labelAr: 'الأسئلة الشائعة', labelEn: 'FAQ', path: '/dashboard/faq', icon: <HelpCircle size={20} />, group: 'content' },
-
-  // System
-  { labelAr: 'مكتبة الوسائط', labelEn: 'Media Library', path: '/dashboard/media', icon: <Image size={20} />, group: 'system' },
-  { labelAr: 'سجل النشاط', labelEn: 'Activity Logs', path: '/dashboard/logs', icon: <Activity size={20} />, group: 'system' },
-  { labelAr: 'الإعدادات', labelEn: 'Settings', path: '/dashboard/settings', icon: <Settings size={20} />, group: 'system' },
+  { labelAr: 'الصفحة الرئيسية', labelEn: 'Home Page', path: '/dashboard/content/home', icon: <Globe size={20} />, group: 'content' },
+  { labelAr: 'صفحة من نحن', labelEn: 'About Page', path: '/dashboard/content/about', icon: <BookOpen size={20} />, group: 'content' },
+  { labelAr: 'رسائل التواصل', labelEn: 'Messages', path: '/dashboard/contact', icon: <MessageSquare size={20} />, group: 'content' },
+  { labelAr: 'سياسة الخصوصية', labelEn: 'Privacy Policy', path: '/dashboard/content/privacy', icon: <ShieldCheck size={20} />, group: 'content' },
+  { labelAr: 'الشروط والأحكام', labelEn: 'Terms & Conditions', path: '/dashboard/content/terms', icon: <FileText size={20} />, group: 'content' },
+  { labelAr: 'إعدادات عامة', labelEn: 'Global Settings', path: '/dashboard/content/global', icon: <Settings size={20} />, group: 'content' },
 ];
 
 const GROUP_LABELS: Record<string, { ar: string; en: string }> = {
@@ -49,28 +45,26 @@ const GROUP_LABELS: Record<string, { ar: string; en: string }> = {
   system: { ar: 'النظام', en: 'System' },
 };
 
-export default function DashboardSidebar() {
-  const { isCollapsed, toggle } = useSidebarStore();
-  const { user } = useAuthStore();
-  const { language } = useLanguageStore();
-  const isAr = language === 'ar';
+interface SidebarContentProps {
+  isCollapsed: boolean;
+  isAr: boolean;
+  filteredItems: NavItem[];
+  user: any;
+  toggle: () => void;
+  closeMobile: () => void;
+  onNavClick?: () => void;
+}
 
-  const filteredItems = NAV_ITEMS.filter(
-    (item) => !item.roles || (user?.role && item.roles.includes(user.role))
-  );
-
+function SidebarContent({ isCollapsed, isAr, filteredItems, user, toggle, closeMobile, onNavClick }: SidebarContentProps) {
   const groups = ['main', 'management', 'content', 'system'];
 
   const handleLogout = async () => {
+    closeMobile();
     await logout();
   };
 
   return (
-    <motion.aside
-      animate={{ width: isCollapsed ? 72 : 280 }}
-      transition={{ duration: 0.25, ease: 'easeInOut' }}
-      className="fixed top-0 start-0 h-screen bg-[#0F3D36] flex flex-col z-30 overflow-hidden"
-    >
+    <div className="flex flex-col h-full bg-[#0F3D36]">
       {/* Logo */}
       <div className="h-20 flex items-center justify-between px-4 border-b border-white/10 flex-shrink-0">
         <AnimatePresence mode="wait">
@@ -105,11 +99,11 @@ export default function DashboardSidebar() {
           )}
         </AnimatePresence>
 
-        {/* Collapse toggle — only show when expanded */}
+        {/* Collapse toggle — desktop only, shown when expanded */}
         {!isCollapsed && (
           <button
             onClick={toggle}
-            className="w-7 h-7 rounded-lg bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors flex items-center justify-center flex-shrink-0"
+            className="hidden lg:flex w-7 h-7 rounded-lg bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors items-center justify-center flex-shrink-0"
           >
             {isAr ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
           </button>
@@ -125,7 +119,6 @@ export default function DashboardSidebar() {
 
           return (
             <div key={group}>
-              {/* Group Label */}
               {groupLabel.ar && !isCollapsed && (
                 <p className="text-white/30 text-[10px] font-semibold uppercase tracking-widest px-3 pt-4 pb-1">
                   {isAr ? groupLabel.ar : groupLabel.en}
@@ -137,8 +130,9 @@ export default function DashboardSidebar() {
                   to={item.path}
                   end={item.path === '/dashboard'}
                   title={isAr ? item.labelAr : item.labelEn}
+                  onClick={onNavClick}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group ${
+                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
                       isActive
                         ? 'bg-[#C8A97E] text-white'
                         : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -168,11 +162,10 @@ export default function DashboardSidebar() {
 
       {/* User + Logout */}
       <div className="border-t border-white/10 p-3 flex-shrink-0">
-        {/* Collapse button when collapsed */}
         {isCollapsed && (
           <button
             onClick={toggle}
-            className="w-full flex justify-center mb-2 p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+            className="hidden lg:flex w-full justify-center mb-2 p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors"
           >
             {isAr ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
           </button>
@@ -209,6 +202,82 @@ export default function DashboardSidebar() {
           )}
         </div>
       </div>
-    </motion.aside>
+    </div>
+  );
+}
+
+export default function DashboardSidebar() {
+  const { isCollapsed, mobileOpen, toggle, closeMobile } = useSidebarStore();
+  const { user } = useAuthStore();
+  const { language } = useLanguageStore();
+  const isAr = language === 'ar';
+  const location = useLocation();
+
+  // Close mobile drawer when route changes
+  useEffect(() => {
+    closeMobile();
+  }, [location.pathname, closeMobile]);
+
+  const filteredItems = NAV_ITEMS.filter(
+    (item) => !item.roles || (user?.role && item.roles.includes(user.role))
+  );
+
+  return (
+    <>
+      {/* ── Desktop Sidebar ── */}
+      <motion.aside
+        animate={{ width: isCollapsed ? 72 : 280 }}
+        transition={{ duration: 0.25, ease: 'easeInOut' }}
+        className="hidden lg:flex flex-col fixed top-0 start-0 h-screen z-30 overflow-hidden flex-shrink-0"
+      >
+        <SidebarContent
+          isCollapsed={isCollapsed}
+          isAr={isAr}
+          filteredItems={filteredItems}
+          user={user}
+          toggle={toggle}
+          closeMobile={closeMobile}
+        />
+      </motion.aside>
+
+      {/* ── Mobile Drawer Overlay ── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={closeMobile}
+            className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ── Mobile Drawer ── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.aside
+            key="mobile-drawer"
+            initial={{ x: isAr ? '100%' : '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: isAr ? '100%' : '-100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="lg:hidden fixed top-0 start-0 h-screen w-[280px] z-50 overflow-hidden"
+          >
+            <SidebarContent
+              isCollapsed={false}
+              isAr={isAr}
+              filteredItems={filteredItems}
+              user={user}
+              toggle={toggle}
+              closeMobile={closeMobile}
+              onNavClick={closeMobile}
+            />
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

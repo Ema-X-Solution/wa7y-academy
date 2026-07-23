@@ -61,16 +61,6 @@ export default function MainLayout() {
           </motion.button>
         )}
       </AnimatePresence>
-
-      {/* Sticky Mobile CTA */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E5E7EB] px-4 py-3">
-        <a
-          href="/contact"
-          className="block w-full text-center bg-[#C8A97E] text-white font-semibold py-3 rounded-xl text-sm hover:bg-[#b8956a] transition-colors"
-        >
-          {language === 'ar' ? 'سجّل الآن' : 'Enroll Now'}
-        </a>
-      </div>
     </div>
   );
 }

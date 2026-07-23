@@ -34,7 +34,7 @@ export default function AboutSection() {
   if (!about) return null;
 
   return (
-    <section className="py-20 bg-[#F8F6F3]">
+    <section className="py-20 bg-[#F8F6F3] overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-4 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image */}
@@ -46,15 +46,15 @@ export default function AboutSection() {
             className={`order-2 ${isAr ? 'lg:order-2' : 'lg:order-1'}`}
           >
             {about.image ? (
-              <div className="relative">
+              <div className="relative overflow-visible">
                 <img
                   src={about.image}
                   alt={isAr ? about.titleAr : about.titleEn}
                   className="w-full rounded-3xl object-cover aspect-[4/3] shadow-[0_10px_40px_rgba(0,0,0,0.12)]"
                 />
-                {/* Decorative corner accent */}
-                <div className="absolute -bottom-4 -end-4 w-24 h-24 rounded-2xl bg-[#C8A97E]/20 -z-10" />
-                <div className="absolute -top-4 -start-4 w-16 h-16 rounded-xl bg-[#0F3D36]/10 -z-10" />
+                {/* Decorative corner accent — clipped to avoid horizontal scroll */}
+                <div className="absolute -bottom-3 -end-3 w-20 h-20 rounded-2xl bg-[#C8A97E]/20 -z-10 max-sm:hidden" />
+                <div className="absolute -top-3 -start-3 w-14 h-14 rounded-xl bg-[#0F3D36]/10 -z-10 max-sm:hidden" />
               </div>
             ) : (
               <div className="w-full rounded-3xl bg-gray-200 aspect-[4/3]" />

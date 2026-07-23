@@ -9,6 +9,7 @@ import { useLanguageStore } from '@/shared/store/language.store';
 export default function Header() {
   const { i18n } = useTranslation();
   const { language, setLanguage } = useLanguageStore();
+  const isAr = language === 'ar';
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -54,7 +55,9 @@ export default function Header() {
               isScrolled ? 'text-[#0F3D36]' : 'text-white'
             }`}
           >
-            {navbar?.academyName ?? 'وحي أكاديمي'}
+            {isAr
+              ? (navbar?.academyNameAr || navbar?.academyName || 'وحي أكاديمي')
+              : (navbar?.academyNameEn || navbar?.academyName || 'Wahy Academy')}
           </span>
         </Link>
 

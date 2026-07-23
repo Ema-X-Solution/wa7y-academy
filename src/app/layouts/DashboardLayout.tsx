@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import DashboardSidebar from '@/features/dashboard/components/DashboardSidebar';
@@ -10,17 +11,33 @@ export default function DashboardLayout() {
   const { language } = useLanguageStore();
   const isRtl = language === 'ar';
 
+  // Track whether we're on a large screen
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', handler);
+    setIsDesktop(mq.matches);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // On desktop: shift content by sidebar width. On mobile: no shift (drawer overlay)
+  const marginStart = isDesktop ? (isCollapsed ? 72 : 280) : 0;
+
   return (
     <div
       className="min-h-screen bg-[#F8F6F3] flex"
       dir={isRtl ? 'rtl' : 'ltr'}
     >
-      {/* Sidebar */}
+      {/* Sidebar — renders fixed desktop sidebar + mobile drawer with overlay */}
       <DashboardSidebar />
 
-      {/* Main content shifts with sidebar width */}
+      {/* Main content area */}
       <motion.div
-        animate={{ marginInlineStart: isCollapsed ? 72 : 280 }}
+        animate={{ marginInlineStart: marginStart }}
         transition={{ duration: 0.25, ease: 'easeInOut' }}
         className="flex-1 flex flex-col min-h-screen min-w-0"
       >
@@ -28,7 +45,7 @@ export default function DashboardLayout() {
         <DashboardHeader />
 
         {/* Page Content */}
-        <main className="flex-1 p-8 overflow-auto">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 overflow-auto">
           <Outlet />
         </main>
       </motion.div>

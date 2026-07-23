@@ -2,6 +2,7 @@ import { db } from '@/firebase/firestore';
 import {
   collection,
   getDocs,
+  getDoc,
   query,
   orderBy,
   where,
@@ -24,6 +25,18 @@ export const getTeachers = async (): Promise<Teacher[]> => {
   );
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Teacher);
+};
+
+export const getTeacherById = async (id: string): Promise<Teacher | null> => {
+  try {
+    const docRef = doc(db, COLLECTIONS.TEACHERS, id);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...snap.data() } as Teacher;
+  } catch (error) {
+    console.error('Error fetching teacher by ID:', error);
+    return null;
+  }
 };
 
 export const getFeaturedTeachers = async (): Promise<Teacher[]> => {
