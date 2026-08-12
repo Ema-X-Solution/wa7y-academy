@@ -161,20 +161,26 @@ export default function PublicCourseDetailPage() {
                 )}
               </div>
 
-              {/* Quick Badges below image */}
-              <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl">
-                  <Award size={18} className="text-[#C8A97E] mx-auto mb-1" />
-                  <p className="text-[10px] text-white/80">{isAr ? 'شهادة معتمدة' : 'Certificate'}</p>
-                </div>
-                <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl">
-                  <UserCheck size={18} className="text-[#C8A97E] mx-auto mb-1" />
-                  <p className="text-[10px] text-white/80">{isAr ? 'متابعة فردية' : '1-on-1 Support'}</p>
-                </div>
-                <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl">
-                  <Video size={18} className="text-[#C8A97E] mx-auto mb-1" />
-                  <p className="text-[10px] text-white/80">{isAr ? 'بث مباشر' : 'Live Sessions'}</p>
-                </div>
+              {/* Dynamic Quick Badges below image */}
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-center">
+                {course.hasCertificate && (
+                  <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl flex-1 min-w-[90px]">
+                    <Award size={18} className="text-[#C8A97E] mx-auto mb-1" />
+                    <p className="text-[10px] text-white/80">{isAr ? 'شهادة معتمدة' : 'Certificate'}</p>
+                  </div>
+                )}
+                {course.type === 'individual' && (
+                  <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl flex-1 min-w-[90px]">
+                    <UserCheck size={18} className="text-[#C8A97E] mx-auto mb-1" />
+                    <p className="text-[10px] text-white/80">{isAr ? 'متابعة فردية' : '1-on-1 Support'}</p>
+                  </div>
+                )}
+                {course.hasLiveSessions && (
+                  <div className="bg-white/5 border border-white/10 p-2.5 rounded-2xl flex-1 min-w-[90px]">
+                    <Video size={18} className="text-[#C8A97E] mx-auto mb-1" />
+                    <p className="text-[10px] text-white/80">{isAr ? 'بث مباشر' : 'Live Sessions'}</p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -523,26 +529,6 @@ export default function PublicCourseDetailPage() {
                   </div>
                 </div>
 
-                {/* Features Checkmarks */}
-                <div className="space-y-3 pt-4 border-t border-gray-100 text-xs text-gray-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-[#0F3D36]" />
-                    <span>خطة حفظ مخصصة لكل طالب</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-[#0F3D36]" />
-                    <span>متابعة يومية واختبارات دورية</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-[#0F3D36]" />
-                    <span>شهادة معتمدة عند الإتمام</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-[#0F3D36]" />
-                    <span>دعم مباشر من المحفظ</span>
-                  </div>
-                </div>
-
                 {/* CTA Buttons */}
                 <div className="space-y-3 pt-2">
                   <Link
@@ -565,7 +551,7 @@ export default function PublicCourseDetailPage() {
                 <div className="pt-4 border-t border-gray-100 text-center space-y-2">
                   <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
                     <ShieldCheck size={16} className="text-green-600" />
-                    <span>دفع آمن 100%</span>
+                    <span>{isAr ? 'دفع آمن 100%' : '100% Secure Payment'}</span>
                   </div>
                   <div className="flex justify-center gap-3 text-xs font-bold text-gray-400">
                     <span>MADA</span>

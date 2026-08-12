@@ -9,6 +9,12 @@ import {
 import { useFooter, useContactInfo, useNavbar } from '@/features/website-content/hooks';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useFeaturedCourses } from '@/features/website-content/hooks';
+import {
+  FaCcVisa,
+  FaCcMastercard,
+  FaCcPaypal,
+  FaCcAmex,
+} from "react-icons/fa";
 
 export default function Footer() {
   const { language } = useLanguageStore();
@@ -156,8 +162,17 @@ export default function Footer() {
 
       {/* Copyright Bar */}
       <div className="border-t border-[#E5E7EB]">
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#6B7280]">
+        <div className="max-w-[1280px] mx-auto px-4 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[#6B7280]">
           <p>{isAr ? footer?.copyrightAr : footer?.copyrightEn}</p>
+
+          {/* Payment Methods */}
+          <div className="flex items-center justify-center gap-3 bg-gray-50/50 px-4 py-1.5 rounded-full border border-gray-100">
+            <FaCcVisa className="text-[#1434CB] text-xl opacity-75 hover:opacity-100 transition-opacity" />
+            <FaCcMastercard className="text-xl opacity-75 hover:opacity-100 transition-opacity" />
+            <FaCcPaypal className="text-[#003087] text-xl opacity-75 hover:opacity-100 transition-opacity" />
+            <FaCcAmex className="text-[#006FCF] text-xl opacity-75 hover:opacity-100 transition-opacity" />
+          </div>
+
           <div className="flex items-center gap-4">
             <Link to="/privacy" className="hover:text-[#0F3D36] transition-colors">
               {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
