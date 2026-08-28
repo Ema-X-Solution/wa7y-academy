@@ -7,6 +7,7 @@ import {
   CheckCircle2, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, UserCheck, HelpCircle, PhoneCall,
   Lock, Share2, Play, MessageSquarePlus, PenSquare
 } from 'lucide-react';
+import { FaCcVisa, FaCcMastercard, FaCcPaypal, FaCcAmex } from 'react-icons/fa';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { getCourseById, getCourseBySlug, getCourses } from '../services/courses.service';
 import { getTeacherById } from '@/features/teachers/services';
@@ -17,11 +18,13 @@ import type { CourseSubmittedReview, CourseSubmittedQuestion } from '../types/in
 import { TeacherCard } from '@/features/teachers/components/TeacherCard';
 import ReviewSubmitModal from '../components/ReviewSubmitModal';
 import QuestionSubmitModal from '../components/QuestionSubmitModal';
+import { useCurrency } from '@/shared/hooks/useCurrency';
 
 export default function PublicCourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
+  const { globalCurrency } = useCurrency();
 
   const [course, setCourse] = useState<FullCourse | null>(null);
   const [instructor, setInstructor] = useState<Teacher | null>(null);
@@ -236,6 +239,12 @@ export default function PublicCourseDetailPage() {
                   className="bg-[#C8A97E] hover:bg-[#b8956a] text-[#0F3D36] font-bold px-8 py-3.5 rounded-xl transition-all shadow-lg text-base"
                 >
                   {isAr ? (course.enrollBtnTextAr || 'سجّل الآن') : (course.enrollBtnTextEn || 'Enroll Now')}
+                </Link>
+                <Link
+                  to={`/checkout?courseId=${course.id}&trial=true`}
+                  className="bg-transparent hover:bg-white/5 text-[#C8A97E] border border-[#C8A97E] font-bold px-8 py-3.5 rounded-xl transition-all text-base"
+                >
+                  {isAr ? 'احجز حصة تجريبية 🎁' : 'Book Free Trial 🎁'}
                 </Link>
                 <a
                   href={course.studyPlanBtnUrl || '#curriculum'}
@@ -514,11 +523,11 @@ export default function PublicCourseDetailPage() {
                   <p className="text-xs text-gray-500 font-semibold mb-1">{isAr ? 'رسوم الدورة' : 'Course Fee'}</p>
                   <div className="flex items-baseline gap-3">
                     <span className="text-3xl font-bold text-[#0F3D36]">
-                      {course.isFree ? (isAr ? 'مجاناً' : 'Free') : `${course.price} ${course.currency || 'ر.س'}`}
+                      {course.isFree ? (isAr ? 'مجاناً' : 'Free') : `${course.price} ${globalCurrency}`}
                     </span>
                     {course.oldPrice && (
                       <span className="text-sm text-gray-400 line-through font-mono">
-                        {course.oldPrice} {course.currency || 'ر.س'}
+                        {course.oldPrice} {globalCurrency}
                       </span>
                     )}
                     {course.discountPercentage && (
@@ -533,9 +542,15 @@ export default function PublicCourseDetailPage() {
                 <div className="space-y-3 pt-2">
                   <Link
                     to={`/checkout?courseId=${course.id}`}
-                    className="w-full bg-[#C8A97E] hover:bg-[#b8956a] text-[#0F3D36] font-bold py-3.5 rounded-xl transition-colors text-center block text-sm shadow-md"
+                    className="w-full bg-[#C8A97E] hover:bg-[#b8956a] text-[#0F3D36] font-bold py-3.5 rounded-xl transition-colors text-center block text-sm shadow-md animate-pulse"
                   >
                     {isAr ? (course.enrollBtnTextAr || 'سجّل الآن') : (course.enrollBtnTextEn || 'Enroll Now')}
+                  </Link>
+                  <Link
+                    to={`/checkout?courseId=${course.id}&trial=true`}
+                    className="w-full bg-[#0F3D36] hover:bg-[#185047] text-white font-bold py-3.5 rounded-xl transition-colors text-center block text-sm shadow-md"
+                  >
+                    {isAr ? 'احجز حصة تجريبية مجانية 🎁' : 'Book Free Trial Lesson 🎁'}
                   </Link>
                   <a
                     href="/contact"
@@ -547,17 +562,17 @@ export default function PublicCourseDetailPage() {
                   </a>
                 </div>
 
-                {/* Guarantee & Payment Badges matching screenshot */}
-                <div className="pt-4 border-t border-gray-100 text-center space-y-2">
+                {/* Guarantee & Payment Badges */}
+                <div className="pt-4 border-t border-gray-100 text-center space-y-3">
                   <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
                     <ShieldCheck size={16} className="text-green-600" />
                     <span>{isAr ? 'دفع آمن 100%' : '100% Secure Payment'}</span>
                   </div>
-                  <div className="flex justify-center gap-3 text-xs font-bold text-gray-400">
-                    <span>MADA</span>
-                    <span>VISA</span>
-                    <span>MASTER</span>
-                    <span>PAY</span>
+                  <div className="flex items-center justify-center gap-3 bg-gray-50/50 px-4 py-1.5 rounded-full border border-gray-100">
+                    <FaCcVisa className="text-[#1434CB] text-2xl opacity-75 hover:opacity-100 transition-opacity" />
+                    <FaCcMastercard className="text-2xl opacity-75 hover:opacity-100 transition-opacity" />
+                    <FaCcPaypal className="text-[#003087] text-2xl opacity-75 hover:opacity-100 transition-opacity" />
+                    <FaCcAmex className="text-[#006FCF] text-2xl opacity-75 hover:opacity-100 transition-opacity" />
                   </div>
                 </div>
               </div>
@@ -613,7 +628,7 @@ export default function PublicCourseDetailPage() {
                     <div className="p-4 space-y-2">
                       <h4 className="font-bold text-sm text-[#0F3D36] line-clamp-1">{isAr ? rel.titleAr : rel.titleEn}</h4>
                       <div className="flex items-center justify-between text-xs pt-2 border-t text-gray-500 font-bold">
-                        <span>{rel.price} {rel.currency || 'ر.س'}</span>
+                        <span>{rel.price} {globalCurrency}</span>
                         <span className="text-[#C8A97E]">⭐ {rel.rating || 4.9}</span>
                       </div>
                     </div>

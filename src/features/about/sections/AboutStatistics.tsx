@@ -1,20 +1,31 @@
 import { motion } from 'framer-motion';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useEffect, useState } from 'react';
-import { aboutStatisticsService } from '@/features/website-content/about.service';
-import type { AboutStatisticItem } from '@/features/website-content/about.types';
+import { aboutStatisticsService, getAboutPageSettings } from '@/features/website-content/about.service';
+import type { AboutStatisticItem, AboutPageDocument } from '@/features/website-content/about.types';
 import * as Icons from 'lucide-react';
 
 export default function AboutStatistics() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
   const [stats, setStats] = useState<AboutStatisticItem[]>([]);
+  const [pageSettings, setPageSettings] = useState<AboutPageDocument | null>(null);
 
   useEffect(() => {
-    aboutStatisticsService.getAll().then(setStats).catch(console.error);
+    Promise.all([
+      aboutStatisticsService.getAll(),
+      getAboutPageSettings(),
+    ]).then(([statItems, settings]) => {
+      setStats(statItems);
+      setPageSettings(settings);
+    }).catch(console.error);
   }, []);
 
   if (!stats.length) return null;
+
+  const sectionTitle = isAr
+    ? (pageSettings?.statisticsTitleAr || 'أرقام نفخر بها')
+    : (pageSettings?.statisticsTitleEn || 'Numbers We Are Proud Of');
 
   return (
     <section className="bg-white py-20 relative">
@@ -23,7 +34,7 @@ export default function AboutStatistics() {
           <div className="flex items-center justify-center gap-4 mb-4">
             <div className="h-[1px] w-12 bg-[#C8A97E]/50" />
             <h2 className="text-[#0F3D36] text-3xl font-bold">
-              {isAr ? 'أرقام نفخر بها' : 'Numbers We Are Proud Of'}
+              {sectionTitle}
             </h2>
             <div className="h-[1px] w-12 bg-[#C8A97E]/50" />
           </div>

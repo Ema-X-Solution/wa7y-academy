@@ -180,8 +180,22 @@ export default function EnrollmentsCRUD() {
             >
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <span className="font-bold text-base text-[#0F3D36]">{item.fullName}</span>
+                    {item.age && (
+                      <span className="inline-flex items-center gap-1 bg-[#0F3D36]/5 text-[#0F3D36] text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#0F3D36]/10">
+                        🎂 العمر: {item.age} سنة
+                      </span>
+                    )}
+                    {item.enrollmentType === 'trial' ? (
+                      <span className="inline-flex items-center gap-1 bg-[#C8A97E]/10 text-[#C8A97E] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-[#C8A97E]/20">
+                        🎁 تجربة مجانية
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 bg-[#0F3D36]/5 text-[#0F3D36] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        ✍️ اشتراك كامل
+                      </span>
+                    )}
                     {statusBadge(item.status)}
                   </div>
                   <p className="text-xs font-semibold text-[#C8A97E]">
@@ -229,15 +243,25 @@ export default function EnrollmentsCRUD() {
                   </a>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Mail size={14} className="text-[#0F3D36]" />
-                  <span>{item.email}</span>
-                </div>
+                {item.email ? (
+                  <div className="flex items-center gap-2">
+                    <Mail size={14} className="text-[#0F3D36]" />
+                    <span>{item.email}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-gray-400">
+                    <Mail size={14} className="text-gray-300" />
+                    <span>بدون بريد إلكتروني</span>
+                  </div>
+                )}
 
-                {item.country && (
+                {(item.state || item.country || item.city) && (
                   <div className="flex items-center gap-2">
                     <MapPin size={14} className="text-[#0F3D36]" />
-                    <span>{item.country} {item.city ? `- ${item.city}` : ''}</span>
+                    <span>
+                      {item.state ? `🇺🇸 ${item.state}` : item.country}
+                      {item.city ? ` (${item.city})` : ''}
+                    </span>
                   </div>
                 )}
               </div>

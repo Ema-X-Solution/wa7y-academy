@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Menu, Layers, Phone } from 'lucide-react';
+import { Menu, Layers, Phone, Globe } from 'lucide-react';
 import { useLanguageStore } from '@/shared/store/language.store';
 
 import { NavbarForm } from '../navbar/NavbarForm';
 import { FooterForm } from '../footer/FooterForm';
 import { ContactForm } from '../contact/ContactForm';
+import { LanguageForm } from '../language/LanguageForm';
 
 const TABS = [
   { id: 'navbar', labelAr: 'الشريط العلوي', labelEn: 'Navbar', icon: <Menu size={20} /> },
   { id: 'footer', labelAr: 'تذييل الموقع', labelEn: 'Footer', icon: <Layers size={20} /> },
   { id: 'contactInfo', labelAr: 'معلومات التواصل', labelEn: 'Contact Info', icon: <Phone size={20} /> },
+  { id: 'language', labelAr: 'اللغة والعملة', labelEn: 'Language & Currency', icon: <Globe size={20} /> },
 ];
 
 export default function GlobalContentCMS() {
@@ -24,6 +26,7 @@ export default function GlobalContentCMS() {
       case 'navbar': return <NavbarForm />;
       case 'footer': return <FooterForm />;
       case 'contactInfo': return <ContactForm />;
+      case 'language': return <LanguageForm />;
       default: return null;
     }
   };

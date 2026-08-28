@@ -4,6 +4,9 @@ export interface GeneralSettings {
   supportEmail: string;
   supportPhone: string;
   address: string;
+  currencyAr?: string;
+  currencyEn?: string;
+  defaultLanguage?: 'ar' | 'en';
 }
 
 export interface SeoSettings {

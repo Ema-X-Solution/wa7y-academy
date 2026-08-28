@@ -28,7 +28,7 @@ export default function CourseFormPage() {
   const isAr = language === 'ar';
 
   const isEditMode = Boolean(id);
-  const [activeTab, setActiveTab] = useState<'basic' | 'pricing' | 'stats' | 'features' | 'overview' | 'outcomes' | 'curriculum' | 'instructor' | 'reviews' | 'related' | 'faq' | 'seo'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'basic' | 'pricing' | 'stats' | 'features' | 'overview' | 'curriculum' | 'instructor' | 'reviews' | 'related' | 'faq' | 'seo'>(initialTab);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -191,7 +191,7 @@ export default function CourseFormPage() {
     { id: 'stats', labelAr: 'الإحصائيات والمميزات السريعة', labelEn: 'Stats & Badges', icon: <BarChart3 size={18} /> },
     { id: 'features', labelAr: 'مميزات الدورة', labelEn: 'Course Features', icon: <CheckCircle2 size={18} /> },
     { id: 'overview', labelAr: 'نبذة عن الدورة', labelEn: 'Course Overview', icon: <Layers size={18} /> },
-    { id: 'outcomes', labelAr: 'ماذا ستتعلم', labelEn: 'Learning Outcomes', icon: <Star size={18} /> },
+
     { id: 'curriculum', labelAr: 'الخطة الدراسية (المراحل والدروس)', labelEn: 'Curriculum & Stages', icon: <Layers size={18} /> },
     { id: 'instructor', labelAr: 'المدرس / المحفظ', labelEn: 'Instructor Selection', icon: <UserCheck size={18} /> },
     { id: 'reviews', labelAr: 'آراء الطلاب والمراجعات', labelEn: 'Student Reviews', icon: <Star size={18} /> },
@@ -475,7 +475,7 @@ export default function CourseFormPage() {
             )}
 
             {/* 5. Overview & Outcomes */}
-            {(activeTab === 'overview' || activeTab === 'outcomes') && (
+            {activeTab === 'overview' && (
               <div className="space-y-6">
                 <h3 className="text-lg font-bold text-gray-900 border-b pb-3">{isAr ? 'نبذة عن الدورة ومخرجات التعلم' : 'Overview & Outcomes'}</h3>
 

@@ -82,25 +82,92 @@ export const SettingsPage: React.FC = () => {
 
       {/* GENERAL TAB */}
       {activeTab === 'general' && (
-        <div className="bg-white p-6 rounded shadow-sm space-y-4 border">
-          <h2 className="text-xl font-semibold mb-4">General Settings</h2>
-          <div>
-            <label className="block text-sm font-medium">Site Name (Ar)</label>
-            <input type="text" value={general.siteNameAr || ''} onChange={(e) => setGeneral({...general, siteNameAr: e.target.value})} className="mt-1 block w-full border rounded p-2" />
+        <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+          <h2 className="text-xl font-bold text-[#0F3D36]">General Settings</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Site Name (AR)</label>
+              <input type="text" value={general.siteNameAr || ''} onChange={(e) => setGeneral({...general, siteNameAr: e.target.value})} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50" placeholder="وحي أكاديمي" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Site Name (EN)</label>
+              <input type="text" value={general.siteNameEn || ''} onChange={(e) => setGeneral({...general, siteNameEn: e.target.value})} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50" placeholder="Wahy Academy" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Support Email</label>
+              <input type="email" value={general.supportEmail || ''} onChange={(e) => setGeneral({...general, supportEmail: e.target.value})} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50" placeholder="support@example.com" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Support Phone</label>
+              <input type="text" value={general.supportPhone || ''} onChange={(e) => setGeneral({...general, supportPhone: e.target.value})} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50" placeholder="+20 100 000 0000" />
+            </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium">Site Name (En)</label>
-            <input type="text" value={general.siteNameEn || ''} onChange={(e) => setGeneral({...general, siteNameEn: e.target.value})} className="mt-1 block w-full border rounded p-2" />
+
+          {/* Currency Settings */}
+          <div className="pt-6 border-t border-gray-100">
+            <h3 className="text-base font-bold text-[#0F3D36] mb-4 flex items-center gap-2">
+              <span className="text-[#C8A97E] text-lg">💰</span>
+              Currency Settings
+            </h3>
+            <p className="text-xs text-gray-500 mb-4">
+              Set the currency symbol shown across the entire site (course cards, course detail, checkout). Arabic currency is shown when the site language is Arabic, and English currency when the language is English.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  العملة (بالعربية) <span className="text-xs text-gray-400 font-normal">— تظهر في الواجهة العربية</span>
+                </label>
+                <select
+                  value={general.currencyAr || 'ر.س'}
+                  onChange={(e) => setGeneral({...general, currencyAr: e.target.value})}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
+                >
+                  <option value="ر.س">ر.س — ريال سعودي</option>
+                  <option value="ج.م">ج.م — جنيه مصري</option>
+                  <option value="د.إ">د.إ — درهم إماراتي</option>
+                  <option value="د.ك">د.ك — دينار كويتي</option>
+                  <option value="ر.ع">ر.ع — ريال عُماني</option>
+                  <option value="د.ب">د.ب — دينار بحريني</option>
+                  <option value="ر.ق">ر.ق — ريال قطري</option>
+                  <option value="د.أ">د.أ — دينار أردني</option>
+                  <option value="$">$ — دولار أمريكي</option>
+                  <option value="€">€ — يورو</option>
+                  <option value="£">£ — جنيه إسترليني</option>
+                </select>
+                <p className="mt-1.5 text-xs text-[#C8A97E] font-semibold">معاينة: 199 {general.currencyAr || 'ر.س'}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                  Currency (English) <span className="text-xs text-gray-400 font-normal">— shown in English UI</span>
+                </label>
+                <select
+                  value={general.currencyEn || 'SAR'}
+                  onChange={(e) => setGeneral({...general, currencyEn: e.target.value})}
+                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
+                >
+                  <option value="SAR">SAR — Saudi Riyal</option>
+                  <option value="EGP">EGP — Egyptian Pound</option>
+                  <option value="AED">AED — UAE Dirham</option>
+                  <option value="KWD">KWD — Kuwaiti Dinar</option>
+                  <option value="OMR">OMR — Omani Rial</option>
+                  <option value="BHD">BHD — Bahraini Dinar</option>
+                  <option value="QAR">QAR — Qatari Riyal</option>
+                  <option value="JOD">JOD — Jordanian Dinar</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                </select>
+                <p className="mt-1.5 text-xs text-[#C8A97E] font-semibold">Preview: 199 {general.currencyEn || 'SAR'}</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium">Support Email</label>
-            <input type="email" value={general.supportEmail || ''} onChange={(e) => setGeneral({...general, supportEmail: e.target.value})} className="mt-1 block w-full border rounded p-2" />
+
+          <div className="pt-4">
+            <button onClick={handleSaveGeneral} className="bg-[#0F3D36] hover:bg-[#185047] text-white font-bold px-8 py-3 rounded-xl transition-colors text-sm shadow-sm">
+              Save General Settings
+            </button>
           </div>
-          <div>
-            <label className="block text-sm font-medium">Support Phone</label>
-            <input type="text" value={general.supportPhone || ''} onChange={(e) => setGeneral({...general, supportPhone: e.target.value})} className="mt-1 block w-full border rounded p-2" />
-          </div>
-          <button onClick={handleSaveGeneral} className="bg-indigo-600 text-white px-4 py-2 rounded mt-4">Save General Settings</button>
         </div>
       )}
 

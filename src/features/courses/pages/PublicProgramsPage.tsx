@@ -7,6 +7,7 @@ import { useLanguageStore } from '@/shared/store/language.store';
 import { getCourses } from '../services/courses.service';
 import type { FullCourse } from '../types/course.types';
 import CTASection from '@/features/home/sections/CTASection';
+import { useCurrency } from '@/shared/hooks/useCurrency';
 
 
 
@@ -26,6 +27,7 @@ function CourseCardSkeleton() {
 export default function PublicProgramsPage() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
+  const { globalCurrency } = useCurrency();
 
   const [courses, setCourses] = useState<FullCourse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -182,7 +184,7 @@ export default function PublicProgramsPage() {
                     {/* Footer price & link button matching screenshot */}
                     <div className="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
                       <div className="font-bold text-[#0F3D36] text-sm">
-                        {course.isFree ? (isAr ? 'مجاناً' : 'Free') : `${course.price} ${course.currency || 'ر.س'}`}
+                        {course.isFree ? (isAr ? 'مجاناً' : 'Free') : `${course.price} ${globalCurrency}`}
                       </div>
                       <Link
                         to={`/courses/${course.id}`}

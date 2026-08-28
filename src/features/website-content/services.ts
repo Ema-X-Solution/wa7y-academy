@@ -2,6 +2,7 @@ import { db } from '@/firebase/firestore';
 import {
   collection,
   getDocs,
+  getDoc,
   query,
   where,
   orderBy,
@@ -18,6 +19,8 @@ import type {
   FeatureContent,
   AboutContent,
   StatisticContent,
+  StatisticsHeaderContent,
+  HomeSectionHeaders,
   CTAContent,
   FooterContent,
   ContactInfoContent,
@@ -173,6 +176,61 @@ export const deleteStatistic = async (
     userId: user.id,
     userName: user.name,
     previousData,
+  });
+};
+
+export const getStatisticsHeader = async (): Promise<StatisticsHeaderContent | null> => {
+  try {
+    const docRef = doc(db, 'settings', 'statistics_header');
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return snap.data() as StatisticsHeaderContent;
+  } catch (err) {
+    console.error('Error fetching statistics header:', err);
+    return null;
+  }
+};
+
+export const updateStatisticsHeader = async (
+  data: StatisticsHeaderContent,
+  user: { id: string; name: string }
+): Promise<void> => {
+  const docRef = doc(db, 'settings', 'statistics_header');
+  await setDoc(docRef, data, { merge: true });
+  await logActivity({
+    action: 'update',
+    entity: 'statistics_header',
+    userId: user.id,
+    userName: user.name,
+    newData: data,
+  });
+};
+
+// --- Home Section Headers (Programs, Teachers, etc.) ---
+export const getHomeSectionHeaders = async (): Promise<HomeSectionHeaders | null> => {
+  try {
+    const docRef = doc(db, 'settings', 'home_sections');
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return snap.data() as HomeSectionHeaders;
+  } catch (err) {
+    console.error('Error fetching home section headers:', err);
+    return null;
+  }
+};
+
+export const updateHomeSectionHeaders = async (
+  data: Partial<HomeSectionHeaders>,
+  user: { id: string; name: string }
+): Promise<void> => {
+  const docRef = doc(db, 'settings', 'home_sections');
+  await setDoc(docRef, data, { merge: true });
+  await logActivity({
+    action: 'update',
+    entity: 'home_sections',
+    userId: user.id,
+    userName: user.name,
+    newData: data,
   });
 };
 

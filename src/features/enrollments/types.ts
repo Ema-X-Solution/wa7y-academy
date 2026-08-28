@@ -10,14 +10,17 @@ export interface CourseEnrollment {
   
   // Student Info
   fullName: string;
-  email: string;
+  age?: number | string;
+  email?: string;
   phone: string;
+  state?: string;
   country?: string;
   city?: string;
   preferredTime?: string;
   notes?: string;
   
   status: EnrollmentStatus;
+  enrollmentType?: 'full' | 'trial';
   createdAt: string;
   updatedAt?: string;
 }

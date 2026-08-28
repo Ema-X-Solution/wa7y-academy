@@ -8,6 +8,8 @@ import { useLanguageStore } from '@/shared/store/language.store';
 import { useAuthStore } from '@/shared/store/auth.store';
 import { aboutValuesService } from '@/features/website-content/about.service';
 import type { AboutValueItem } from '@/features/website-content/about.types';
+import LucideIconPicker from '@/shared/components/icons/LucideIconPicker';
+import DynamicLucideIcon from '@/shared/components/icons/DynamicLucideIcon';
 
 const schema = z.object({
   icon: z.string().min(1, 'مطلوب'),
@@ -19,7 +21,7 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-const inputCls = 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0F3D36] focus:border-transparent outline-none text-sm';
+const inputCls = 'w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0F3D36] focus:border-transparent outline-none text-sm bg-white';
 
 export default function ValuesCMS() {
   const { language } = useLanguageStore();
@@ -30,7 +32,14 @@ export default function ValuesCMS() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      icon: 'BookOpen',
+    },
+  });
+
+  const iconValue = watch('icon');
 
   const fetchItems = async () => {
     const data = await aboutValuesService.getAll();
@@ -85,21 +94,25 @@ export default function ValuesCMS() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-[#0F3D36]">{isAr ? 'الرؤية / الرسالة / القيم' : 'Vision / Mission / Values'}</h2>
-        <button onClick={() => { setShowForm(true); setEditingId(null); reset(); }} className="flex items-center gap-2 bg-[#0F3D36] text-white px-4 py-2 rounded-xl hover:bg-[#0F3D36]/90 text-sm">
+        <button onClick={() => { setShowForm(true); setEditingId(null); reset({ icon: 'BookOpen', titleAr: '', titleEn: '', descriptionAr: '', descriptionEn: '' }); }} className="flex items-center gap-2 bg-[#0F3D36] text-white px-4 py-2 rounded-xl hover:bg-[#0F3D36]/90 text-sm font-semibold">
           <Plus size={16} />
           {isAr ? 'إضافة بطاقة' : 'Add Card'}
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit(onSubmit)} className="bg-[#F8F6F3] p-6 rounded-2xl border border-[#E5E7EB] space-y-4">
-          <h3 className="font-semibold text-[#0F3D36]">{editingId ? (isAr ? 'تعديل البطاقة' : 'Edit Card') : (isAr ? 'بطاقة جديدة' : 'New Card')}</h3>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{isAr ? 'اسم الأيقونة (Lucide)' : 'Icon Name (Lucide)'}</label>
-            <input {...register('icon')} placeholder="e.g. BookOpen, Star, Heart" dir="ltr" className={inputCls} />
-            {errors.icon && <p className="text-red-500 text-xs mt-1">{errors.icon.message}</p>}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="bg-[#F8F6F3] p-6 rounded-2xl border border-[#E5E7EB] space-y-4 shadow-sm">
+          <h3 className="font-bold text-[#0F3D36]">{editingId ? (isAr ? 'تعديل البطاقة' : 'Edit Card') : (isAr ? 'بطاقة جديدة' : 'New Card')}</h3>
+
+          {/* Lucide Icon Picker */}
+          <LucideIconPicker
+            value={iconValue}
+            onChange={(val) => setValue('icon', val, { shouldValidate: true })}
+            label={isAr ? 'اختر أيقونة البطاقة (Lucide Icon)' : 'Select Card Icon (Lucide)'}
+            error={errors.icon?.message}
+          />
+
+          <div className="grid md:grid-cols-2 gap-4 pt-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{isAr ? 'العنوان (عربي)' : 'Title (AR)'}</label>
               <input {...register('titleAr')} className={inputCls} />
@@ -121,11 +134,11 @@ export default function ValuesCMS() {
               {errors.descriptionEn && <p className="text-red-500 text-xs mt-1">{errors.descriptionEn.message}</p>}
             </div>
           </div>
-          <div className="flex gap-3">
-            <button type="submit" disabled={isLoading} className="bg-[#0F3D36] text-white px-6 py-2 rounded-xl text-sm disabled:opacity-50">
+          <div className="flex gap-3 pt-2">
+            <button type="submit" disabled={isLoading} className="bg-[#0F3D36] text-white px-6 py-2 rounded-xl text-sm font-bold disabled:opacity-50 hover:bg-[#185047] transition-colors shadow">
               {isLoading ? '...' : isAr ? 'حفظ' : 'Save'}
             </button>
-            <button type="button" onClick={() => { setShowForm(false); setEditingId(null); reset(); }} className="border border-gray-300 px-6 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-50">
+            <button type="button" onClick={() => { setShowForm(false); setEditingId(null); reset(); }} className="border border-gray-300 px-6 py-2 rounded-xl text-sm text-gray-600 hover:bg-gray-50 font-medium">
               {isAr ? 'إلغاء' : 'Cancel'}
             </button>
           </div>
@@ -135,24 +148,24 @@ export default function ValuesCMS() {
       <div className="space-y-3">
         {items.length === 0 && <p className="text-center text-gray-400 py-8">{isAr ? 'لا توجد بطاقات بعد' : 'No cards yet'}</p>}
         {items.map((item) => (
-          <div key={item.id} className={`flex items-center gap-4 bg-white p-4 rounded-xl border ${item.isActive ? 'border-[#E5E7EB]' : 'border-dashed border-gray-300 opacity-60'}`}>
+          <div key={item.id} className={`flex items-center gap-4 bg-white p-4 rounded-2xl border transition-all ${item.isActive ? 'border-[#E5E7EB] hover:shadow-sm' : 'border-dashed border-gray-300 opacity-60'}`}>
             <GripVertical size={16} className="text-gray-300 cursor-grab" />
-            <div className="w-10 h-10 rounded-lg bg-[#0F3D36]/5 text-[#0F3D36] flex items-center justify-center font-mono text-xs flex-shrink-0">
-              {item.icon}
+            <div className="w-11 h-11 rounded-xl bg-[#0F3D36]/10 text-[#0F3D36] flex items-center justify-center flex-shrink-0">
+              <DynamicLucideIcon name={item.icon} size={22} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-[#1F2937] text-sm">{isAr ? item.titleAr : item.titleEn}</p>
+              <p className="font-bold text-[#1F2937] text-sm">{isAr ? item.titleAr : item.titleEn}</p>
               <p className="text-gray-400 text-xs truncate">{isAr ? item.descriptionAr : item.descriptionEn}</p>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
               <button onClick={() => handleToggle(item)} className="text-gray-400 hover:text-[#0F3D36]">
-                {item.isActive ? <ToggleRight size={20} className="text-[#0F3D36]" /> : <ToggleLeft size={20} />}
+                {item.isActive ? <ToggleRight size={22} className="text-[#0F3D36]" /> : <ToggleLeft size={22} />}
               </button>
-              <button onClick={() => handleEdit(item)} className="p-1.5 text-gray-400 hover:text-[#0F3D36] hover:bg-gray-50 rounded-lg">
-                <Pencil size={14} />
+              <button onClick={() => handleEdit(item)} className="p-2 text-gray-400 hover:text-[#0F3D36] hover:bg-gray-50 rounded-xl">
+                <Pencil size={15} />
               </button>
-              <button onClick={() => handleDelete(item)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg">
-                <Trash2 size={14} />
+              <button onClick={() => handleDelete(item)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl">
+                <Trash2 size={15} />
               </button>
             </div>
           </div>
@@ -161,5 +174,6 @@ export default function ValuesCMS() {
     </div>
   );
 }
+
 
 

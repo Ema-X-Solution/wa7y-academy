@@ -2,28 +2,34 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ShieldCheck, PhoneCall, Mail, User, MapPin, Clock, BookOpen, Send, Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, PhoneCall, Mail, User, MapPin, Clock, BookOpen, Send, Loader2, Calendar } from 'lucide-react';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { getCourses, getCourseById } from '@/features/courses/services/courses.service';
 import { submitEnrollment } from '../services/enrollments.service';
 import type { FullCourse } from '@/features/courses/types/course.types';
+import { useCurrency } from '@/shared/hooks/useCurrency';
+import UsStateSelect from '@/shared/components/forms/UsStateSelect';
 
 export default function PublicEnrollmentPage() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
   const navigate = useNavigate();
+  const { globalCurrency } = useCurrency();
   const [searchParams] = useSearchParams();
   const initialCourseId = searchParams.get('courseId') || '';
+  const isTrialUrl = searchParams.get('trial') === 'true';
 
   const [courses, setCourses] = useState<FullCourse[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<FullCourse | null>(null);
   const [loadingCourses, setLoadingCourses] = useState(true);
 
   // Form State
+  const [enrollmentType, setEnrollmentType] = useState<'full' | 'trial'>(isTrialUrl ? 'trial' : 'full');
   const [fullName, setFullName] = useState('');
+  const [age, setAge] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('');
+  const [state, setState] = useState('');
   const [city, setCity] = useState('');
   const [preferredTime, setPreferredTime] = useState(isAr ? 'الفترة المسائية (من 5 - 9 مساءً)' : 'Evening (5-9 PM)');
   const [notes, setNotes] = useState('');
@@ -31,6 +37,15 @@ export default function PublicEnrollmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+
+  // Sync state if query parameter changes
+  useEffect(() => {
+    if (searchParams.get('trial') === 'true') {
+      setEnrollmentType('trial');
+    } else {
+      setEnrollmentType('full');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     async function loadData() {
@@ -63,7 +78,6 @@ export default function PublicEnrollmentPage() {
     }
     if (!fullName.trim()) { setError(isAr ? 'يرجى إدخال الاسم بالكامل' : 'Full name is required'); return; }
     if (!phone.trim()) { setError(isAr ? 'يرجى إدخال رقم الهاتف / الواتساب' : 'Phone number is required'); return; }
-    if (!email.trim()) { setError(isAr ? 'يرجى إدخال البريد الإلكتروني' : 'Email address is required'); return; }
 
     try {
       setSubmitting(true);
@@ -73,14 +87,17 @@ export default function PublicEnrollmentPage() {
         courseTitleAr: selectedCourse.titleAr,
         courseTitleEn: selectedCourse.titleEn,
         coursePrice: selectedCourse.price,
-        courseCurrency: selectedCourse.currency || 'ر.س',
+        courseCurrency: globalCurrency,
         fullName: fullName.trim(),
+        age: age.trim() ? Number(age) || age.trim() : undefined,
         email: email.trim(),
         phone: phone.trim(),
-        country: country.trim(),
+        state: state.trim(),
+        country: 'United States',
         city: city.trim(),
         preferredTime,
         notes: notes.trim(),
+        enrollmentType,
       });
       setSubmitted(true);
     } catch {
@@ -139,8 +156,11 @@ export default function PublicEnrollmentPage() {
 
               <div className="bg-[#F8F6F3] p-4 rounded-2xl border border-gray-200/80 text-start space-y-2 text-xs text-gray-700">
                 <p className="font-bold text-[#0F3D36]">{isAr ? 'ملخص الطلب:' : 'Order Summary:'}</p>
-                <p>• {isAr ? 'الدورة:' : 'Course:'} {selectedCourse?.titleAr}</p>
-                <p>• {isAr ? 'الرسوم:' : 'Price:'} {selectedCourse?.isFree ? (isAr ? 'مجاناً' : 'Free') : `${selectedCourse?.price} ${selectedCourse?.currency || 'ر.س'}`}</p>
+                <p>• {isAr ? 'نوع الحجز:' : 'Booking Type:'} <span className="font-bold text-[#0F3D36]">{enrollmentType === 'trial' ? (isAr ? 'حصة تجريبية مجانية 🎁' : 'Free Trial Lesson 🎁') : (isAr ? 'اشتراك كامل بالدورة' : 'Full Enrollment')}</span></p>
+                <p>• {isAr ? 'الدورة:' : 'Course:'} {isAr ? selectedCourse?.titleAr : selectedCourse?.titleEn}</p>
+                <p>• {isAr ? 'الرسوم:' : 'Price:'} {enrollmentType === 'trial' ? (isAr ? 'مجاناً (تجربة)' : 'Free (Trial)') : (selectedCourse?.isFree ? (isAr ? 'مجاناً' : 'Free') : `${selectedCourse?.price} ${globalCurrency}`)}</p>
+                {age && <p>• {isAr ? 'العمر:' : 'Age:'} {age} {isAr ? 'سنة' : 'years'}</p>}
+                {state && <p>• {isAr ? 'الولاية:' : 'State:'} {state} {city ? `(${city})` : ''}</p>}
                 <p>• {isAr ? 'الهاتف:' : 'Phone:'} {phone}</p>
               </div>
 
@@ -188,27 +208,78 @@ export default function PublicEnrollmentPage() {
                       >
                         {courses.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {isAr ? c.titleAr : c.titleEn} — {c.isFree ? (isAr ? 'مجاناً' : 'Free') : `${c.price} ${c.currency || 'ر.س'}`}
+                          {isAr ? c.titleAr : c.titleEn} — {c.isFree ? (isAr ? 'مجاناً' : 'Free') : `${c.price} ${globalCurrency}`}
                           </option>
                         ))}
                       </select>
                     )}
                   </div>
 
-                  {/* Full Name */}
+                  {/* Enrollment Type (Full / Trial) */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                      {isAr ? 'الاسم الكامل' : 'Full Name'} <span className="text-red-500">*</span>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      {isAr ? 'نوع الحجز' : 'Booking Type'} <span className="text-red-500">*</span>
                     </label>
-                    <div className="relative">
-                      <User size={18} className="absolute start-3.5 top-3.5 text-gray-400" />
-                      <input
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder={isAr ? 'أدخل اسمك كما يظهر في الشهادات...' : 'Enter your full name...'}
-                        className="w-full border border-gray-200 rounded-xl ps-11 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
-                      />
+                    <div className="grid grid-cols-2 gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setEnrollmentType('full')}
+                        className={`p-3 rounded-xl border text-sm font-bold text-center transition-all ${
+                          enrollmentType === 'full'
+                            ? 'border-[#0F3D36] bg-[#0F3D36]/5 text-[#0F3D36]'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {isAr ? 'اشتراك كامل بالدورة' : 'Full Course Enrollment'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEnrollmentType('trial')}
+                        className={`p-3 rounded-xl border text-sm font-bold text-center transition-all ${
+                          enrollmentType === 'trial'
+                            ? 'border-[#C8A97E] bg-[#C8A97E]/5 text-[#C8A97E]'
+                            : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+                        }`}
+                      >
+                        {isAr ? 'حصة تجريبية مجانية (Free Trial)' : 'Free Trial Lesson'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Full Name & Age Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div className="sm:col-span-8">
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        {isAr ? 'الاسم الكامل' : 'Full Name'} <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <User size={18} className="absolute start-3.5 top-3.5 text-gray-400" />
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder={isAr ? 'أدخل اسمك كما يظهر في الشهادات...' : 'Enter your full name...'}
+                          className="w-full border border-gray-200 rounded-xl ps-11 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        {isAr ? 'العمر' : 'Age'}
+                      </label>
+                      <div className="relative">
+                        <Calendar size={18} className="absolute start-3.5 top-3.5 text-gray-400" />
+                        <input
+                          type="number"
+                          min="4"
+                          max="120"
+                          value={age}
+                          onChange={(e) => setAge(e.target.value)}
+                          placeholder={isAr ? 'مثال: 12' : 'e.g. 12'}
+                          className="w-full border border-gray-200 rounded-xl ps-11 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -224,7 +295,7 @@ export default function PublicEnrollmentPage() {
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+20 100 000 0000"
+                          placeholder="+1 (555) 000-0000"
                           className="w-full border border-gray-200 rounded-xl ps-11 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
                         />
                       </div>
@@ -232,7 +303,7 @@ export default function PublicEnrollmentPage() {
 
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                        {isAr ? 'البريد الإلكتروني' : 'Email Address'} <span className="text-red-500">*</span>
+                        {isAr ? 'البريد الإلكتروني (اختياري)' : 'Email Address (Optional)'}
                       </label>
                       <div className="relative">
                         <Mail size={18} className="absolute start-3.5 top-3.5 text-gray-400" />
@@ -247,38 +318,50 @@ export default function PublicEnrollmentPage() {
                     </div>
                   </div>
 
-                  {/* Country & City Grid */}
+                  {/* US State & City Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                        {isAr ? 'الدولة' : 'Country'}
+                        {isAr ? 'الولاية (أمريكا)' : 'US State'}
+                      </label>
+                      <UsStateSelect
+                        value={state}
+                        onChange={setState}
+                        isAr={isAr}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        {isAr ? 'المدينة (اختياري)' : 'City (Optional)'}
                       </label>
                       <div className="relative">
                         <MapPin size={18} className="absolute start-3.5 top-3.5 text-gray-400" />
                         <input
                           type="text"
-                          value={country}
-                          onChange={(e) => setCountry(e.target.value)}
-                          placeholder={isAr ? 'مصر، السعودية، الإمارات...' : 'Egypt, Saudi Arabia...'}
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder={isAr ? 'مثال: Houston, Chicago...' : 'e.g. Houston, Chicago...'}
                           className="w-full border border-gray-200 rounded-xl ps-11 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
                         />
                       </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                        {isAr ? 'الوقت المفضل للدراسة' : 'Preferred Study Time'}
-                      </label>
-                      <select
-                        value={preferredTime}
-                        onChange={(e) => setPreferredTime(e.target.value)}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
-                      >
-                        <option>{isAr ? 'الفترة الصباحية (8 - 12 ظهراً)' : 'Morning (8-12 AM)'}</option>
-                        <option>{isAr ? 'الفترة بعد الظهيرة (1 - 4 عصراً)' : 'Afternoon (1-4 PM)'}</option>
-                        <option>{isAr ? 'الفترة المسائية (5 - 9 مساءً)' : 'Evening (5-9 PM)'}</option>
-                      </select>
-                    </div>
+                  {/* Preferred Study Time */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      {isAr ? 'الوقت المفضل للدراسة' : 'Preferred Study Time'}
+                    </label>
+                    <select
+                      value={preferredTime}
+                      onChange={(e) => setPreferredTime(e.target.value)}
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F3D36]/30 focus:border-[#0F3D36] transition bg-gray-50/50"
+                    >
+                      <option>{isAr ? 'الفترة الصباحية (8 - 12 ظهراً)' : 'Morning (8-12 AM)'}</option>
+                      <option>{isAr ? 'الفترة بعد الظهيرة (1 - 4 عصراً)' : 'Afternoon (1-4 PM)'}</option>
+                      <option>{isAr ? 'الفترة المسائية (5 - 9 مساءً)' : 'Evening (5-9 PM)'}</option>
+                    </select>
                   </div>
 
                   {/* Notes */}
@@ -339,7 +422,7 @@ export default function PublicEnrollmentPage() {
                       <div>
                         <p className="text-xs text-gray-400 font-medium">{isAr ? 'تكلفة التسجيل:' : 'Registration Fee:'}</p>
                         <p className="text-2xl font-bold text-[#0F3D36]">
-                          {selectedCourse.isFree ? (isAr ? 'مجاناً' : 'Free') : `${selectedCourse.price} ${selectedCourse.currency || 'ر.س'}`}
+                          {selectedCourse.isFree ? (isAr ? 'مجاناً' : 'Free') : `${selectedCourse.price} ${globalCurrency}`}
                         </p>
                       </div>
                       <div className="text-end text-xs text-gray-500 space-y-1">

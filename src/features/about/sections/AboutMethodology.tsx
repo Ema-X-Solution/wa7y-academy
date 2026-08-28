@@ -1,27 +1,38 @@
 import { motion } from 'framer-motion';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useEffect, useState } from 'react';
-import { aboutMethodologyService } from '@/features/website-content/about.service';
-import type { AboutMethodologyItem } from '@/features/website-content/about.types';
+import { aboutMethodologyService, getAboutPageSettings } from '@/features/website-content/about.service';
+import type { AboutMethodologyItem, AboutPageDocument } from '@/features/website-content/about.types';
 import * as Icons from 'lucide-react';
 
 export default function AboutMethodology() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
   const [items, setItems] = useState<AboutMethodologyItem[]>([]);
+  const [pageSettings, setPageSettings] = useState<AboutPageDocument | null>(null);
 
   useEffect(() => {
-    aboutMethodologyService.getAll().then(setItems).catch(console.error);
+    Promise.all([
+      aboutMethodologyService.getAll(),
+      getAboutPageSettings(),
+    ]).then(([methodologyItems, settings]) => {
+      setItems(methodologyItems);
+      setPageSettings(settings);
+    }).catch(console.error);
   }, []);
 
   if (!items.length) return null;
+
+  const sectionTitle = isAr
+    ? (pageSettings?.methodologyTitleAr || 'منهجنا التعليمي')
+    : (pageSettings?.methodologyTitleEn || 'Our Educational Methodology');
 
   return (
     <section className="bg-[#F8F6F3] py-20 relative">
       <div className="max-w-[1280px] mx-auto px-4 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-[#0F3D36] text-3xl font-bold mb-4">
-            {isAr ? 'منهجنا التعليمي' : 'Our Educational Methodology'}
+            {sectionTitle}
           </h2>
           <div className="w-24 h-1 bg-[#C8A97E] mx-auto rounded-full" />
         </div>

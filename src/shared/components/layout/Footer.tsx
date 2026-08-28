@@ -41,11 +41,17 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-3 mb-4">
-              {navbar?.logo && (
-                <img src={navbar.logo} alt="Logo" className="h-12 w-12 object-contain" />
+              {(footer?.logo || navbar?.logo) && (
+                <img
+                  src={footer?.logo || navbar?.logo}
+                  alt={isAr ? (navbar?.academyNameAr || 'شعار الأكاديمية') : (navbar?.academyNameEn || 'Academy Logo')}
+                  className="h-12 w-12 object-contain"
+                />
               )}
               <span className="font-bold text-lg text-[#0F3D36]">
-                {navbar?.academyName ?? 'وحي أكاديمي'}
+                {isAr
+                  ? (footer?.academyNameAr || navbar?.academyNameAr || navbar?.academyName || 'وحي أكاديمي')
+                  : (footer?.academyNameEn || navbar?.academyNameEn || navbar?.academyName || 'Wahy Academy')}
               </span>
             </Link>
             <p className="text-[#6B7280] text-sm leading-relaxed mb-6">

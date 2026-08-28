@@ -19,20 +19,31 @@ export default function HeroSection() {
   const primaryBtnText = isAr ? hero.primaryButtonTextAr : hero.primaryButtonTextEn;
   const secondaryBtnText = isAr ? hero.secondaryButtonTextAr : hero.secondaryButtonTextEn;
 
+  // Responsive background: mobile image falls back to desktop image
+  const desktopBg = hero.heroImage;
+  const mobileBg = hero.heroImageMobile || hero.heroImage;
+
   return (
-    <section
-      className="relative min-h-[90vh] flex items-center overflow-hidden"
-      style={{
-        backgroundImage: hero.heroImage ? `url(${hero.heroImage})` : undefined,
-        backgroundColor: hero.heroImage ? undefined : '#0F3D36',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
+    <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-[#0F3D36]">
+      {/* Desktop background image (md and up) */}
+      {desktopBg && (
+        <div
+          className="absolute inset-0 hidden md:block bg-cover bg-center"
+          style={{ backgroundImage: `url(${desktopBg})` }}
+        />
+      )}
+      {/* Mobile background image (below md) */}
+      {mobileBg && (
+        <div
+          className="absolute inset-0 block md:hidden bg-cover bg-center bg-top"
+          style={{ backgroundImage: `url(${mobileBg})` }}
+        />
+      )}
+
       {/* Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0F3D36]/70 via-[#0F3D36]/60 to-[#0F3D36]/80" />
 
-      <div className="relative z-10 max-w-[1280px] mx-auto px-4 lg:px-8 w-full py-20">
+      <div className="relative z-10 max-w-[1280px] mx-auto px-4 lg:px-8 w-full pt-[45px] pb-20 md:py-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left: Text */}
           <motion.div
@@ -121,3 +132,4 @@ export default function HeroSection() {
     </section>
   );
 }
+

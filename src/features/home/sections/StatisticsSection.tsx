@@ -1,23 +1,19 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Users, BookOpen, Star, GraduationCap } from 'lucide-react';
-import { useStatistics } from '@/features/website-content/hooks';
+import { useStatistics, useStatisticsHeader } from '@/features/website-content/hooks';
 import { useLanguageStore } from '@/shared/store/language.store';
-
-const ICON_MAP: Record<string, React.ReactNode> = {
-  Users: <Users size={32} />,
-  BookOpen: <BookOpen size={32} />,
-  Star: <Star size={32} />,
-  GraduationCap: <GraduationCap size={32} />,
-};
-
-
+import DynamicLucideIcon from '@/shared/components/icons/DynamicLucideIcon';
 
 export default function StatisticsSection() {
   const { data: stats, isLoading } = useStatistics();
+  const { data: statsHeader } = useStatisticsHeader();
   const { language } = useLanguageStore();
   const sectionRef = useRef<HTMLElement>(null);
-    const isAr = language === 'ar';
+  const isAr = language === 'ar';
+
+  const sectionTitle = isAr
+    ? (statsHeader?.titleAr || 'أرقام تعكس رسالتنا')
+    : (statsHeader?.titleEn || 'Numbers That Reflect Our Mission');
 
   if (isLoading) {
     return (
@@ -51,7 +47,7 @@ export default function StatisticsSection() {
           className="text-center mb-12"
         >
           <h2 className="text-white text-3xl md:text-4xl font-bold">
-            {isAr ? 'أرقام تعكس رسالتنا' : 'Numbers That Reflect Our Mission'}
+            {sectionTitle}
           </h2>
         </motion.div>
 
@@ -67,12 +63,12 @@ export default function StatisticsSection() {
             >
               {/* Icon */}
               <div className="w-16 h-16 rounded-2xl bg-white/10 text-[#C8A97E] flex items-center justify-center">
-                {ICON_MAP[stat.icon] ?? <Star size={32} />}
+                <DynamicLucideIcon name={stat.icon} size={32} fallback="Star" />
               </div>
 
               {/* Number */}
-              <div className="text-white text-4xl md:text-5xl font-bold" dir="ltr">
-                {stat.value}
+              <div className="text-white text-4xl md:text-5xl font-bold" dir={isAr ? 'rtl' : 'ltr'}>
+                {isAr ? (stat.valueAr || stat.value) : (stat.valueEn || stat.value)}
               </div>
 
               {/* Label */}

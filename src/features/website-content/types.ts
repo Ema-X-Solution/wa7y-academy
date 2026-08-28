@@ -24,6 +24,7 @@ export interface HeroContent {
   descriptionEn: string;
   logo: string;
   heroImage: string;
+  heroImageMobile?: string;
   primaryButtonTextAr: string;
   primaryButtonTextEn: string;
   primaryButtonLink: string;
@@ -45,6 +46,8 @@ export interface FeatureContent {
 
 export interface AboutContent {
   id: string;
+  subtitleAr?: string;
+  subtitleEn?: string;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -59,6 +62,24 @@ export interface AboutContent {
   buttonLink: string;
 }
 
+export interface HomeSectionHeaders {
+  // Programs Section
+  programsSubtitleAr?: string;
+  programsSubtitleEn?: string;
+  programsTitleAr?: string;
+  programsTitleEn?: string;
+  programsDescriptionAr?: string;
+  programsDescriptionEn?: string;
+
+  // Teachers Section
+  teachersSubtitleAr?: string;
+  teachersSubtitleEn?: string;
+  teachersTitleAr?: string;
+  teachersTitleEn?: string;
+  teachersDescriptionAr?: string;
+  teachersDescriptionEn?: string;
+}
+
 export interface StatisticContent {
   id: string;
   titleAr?: string;
@@ -66,9 +87,16 @@ export interface StatisticContent {
   labelAr: string;
   labelEn: string;
   value: string;
+  valueAr?: string;
+  valueEn?: string;
   icon: string;
   order: number;
   isActive: boolean;
+}
+
+export interface StatisticsHeaderContent {
+  titleAr?: string;
+  titleEn?: string;
 }
 
 export interface CTAContent {
@@ -86,6 +114,9 @@ export interface CTAContent {
 
 export interface FooterContent {
   id: string;
+  logo?: string;
+  academyNameAr?: string;
+  academyNameEn?: string;
   descriptionAr: string;
   descriptionEn: string;
   copyrightAr: string;

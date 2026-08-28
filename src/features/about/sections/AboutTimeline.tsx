@@ -1,27 +1,38 @@
 import { motion } from 'framer-motion';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useEffect, useState } from 'react';
-import { aboutTimelineService } from '@/features/website-content/about.service';
-import type { AboutTimelineItem } from '@/features/website-content/about.types';
+import { aboutTimelineService, getAboutPageSettings } from '@/features/website-content/about.service';
+import type { AboutTimelineItem, AboutPageDocument } from '@/features/website-content/about.types';
 import * as Icons from 'lucide-react';
 
 export default function AboutTimeline() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
   const [items, setItems] = useState<AboutTimelineItem[]>([]);
+  const [pageSettings, setPageSettings] = useState<AboutPageDocument | null>(null);
 
   useEffect(() => {
-    aboutTimelineService.getAll().then(setItems).catch(console.error);
+    Promise.all([
+      aboutTimelineService.getAll(),
+      getAboutPageSettings(),
+    ]).then(([timelineItems, settings]) => {
+      setItems(timelineItems);
+      setPageSettings(settings);
+    }).catch(console.error);
   }, []);
 
   if (!items.length) return null;
+
+  const sectionTitle = isAr
+    ? (pageSettings?.timelineTitleAr || 'رحلتنا في خدمة كتاب الله')
+    : (pageSettings?.timelineTitleEn || 'Our Journey in Serving the Book of Allah');
 
   return (
     <section className="bg-white py-20 relative overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-4 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-[#0F3D36]">
-            {isAr ? 'رحلتنا في خدمة كتاب الله' : 'Our Journey in Serving the Book of Allah'}
+            {sectionTitle}
           </h2>
         </div>
 

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useFeaturedCourses } from '@/features/website-content/hooks';
+import { useFeaturedCourses, useHomeSectionHeaders } from '@/features/website-content/hooks';
 import { useLanguageStore } from '@/shared/store/language.store';
 
 function CourseSkeleton() {
@@ -21,8 +21,21 @@ function CourseSkeleton() {
 
 export default function ProgramsSection() {
   const { data: courses, isLoading, isError } = useFeaturedCourses();
+  const { data: homeHeaders } = useHomeSectionHeaders();
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
+
+  const subtitle = isAr
+    ? (homeHeaders?.programsSubtitleAr || 'تعلّم معنا')
+    : (homeHeaders?.programsSubtitleEn || 'Learn With Us');
+
+  const title = isAr
+    ? (homeHeaders?.programsTitleAr || 'برامجنا التعليمية')
+    : (homeHeaders?.programsTitleEn || 'Our Educational Programs');
+
+  const description = isAr
+    ? (homeHeaders?.programsDescriptionAr || 'برامج متكاملة لإتقان كتاب الله والمستويات')
+    : (homeHeaders?.programsDescriptionEn || 'Integrated programs for mastering the Holy Quran at all levels');
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(3);
@@ -67,15 +80,13 @@ export default function ProgramsSection() {
           className="text-center mb-12"
         >
           <p className="text-[#C8A97E] font-semibold text-sm tracking-widest uppercase mb-3">
-            {isAr ? 'تعلّم معنا' : 'Learn With Us'}
+            {subtitle}
           </p>
           <h2 className="text-3xl md:text-4xl font-bold text-[#0F3D36] mb-4">
-            {isAr ? 'برامجنا التعليمية' : 'Our Educational Programs'}
+            {title}
           </h2>
           <p className="text-[#6B7280] max-w-xl mx-auto text-base">
-            {isAr
-              ? 'برامج متكاملة لإتقان كتاب الله والمستويات'
-              : 'Integrated programs for mastering the Holy Quran at all levels'}
+            {description}
           </p>
         </motion.div>
 

@@ -70,7 +70,7 @@ export default function AboutSection() {
             className={`order-1 ${isAr ? 'lg:order-1' : 'lg:order-2'}`}
           >
             <p className="text-[#C8A97E] font-semibold text-sm tracking-widest uppercase mb-3">
-              {isAr ? 'من نحن' : 'About Us'}
+              {isAr ? (about.subtitleAr || 'من نحن') : (about.subtitleEn || 'About Us')}
             </p>
             <h2 className="text-3xl md:text-4xl font-bold text-[#0F3D36] mb-6 leading-snug">
               {isAr ? about.titleAr : about.titleEn}

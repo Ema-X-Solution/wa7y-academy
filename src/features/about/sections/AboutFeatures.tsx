@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { useEffect, useState } from 'react';
-import { aboutFeaturesService } from '@/features/website-content/about.service';
-import type { AboutFeatureItem } from '@/features/website-content/about.types';
+import { aboutFeaturesService, getAboutPageSettings } from '@/features/website-content/about.service';
+import type { AboutFeatureItem, AboutPageDocument } from '@/features/website-content/about.types';
 import * as Icons from 'lucide-react';
 
 const containerVariants = {
@@ -19,12 +19,23 @@ export default function AboutFeatures() {
   const { language } = useLanguageStore();
   const isAr = language === 'ar';
   const [features, setFeatures] = useState<AboutFeatureItem[]>([]);
+  const [pageSettings, setPageSettings] = useState<AboutPageDocument | null>(null);
 
   useEffect(() => {
-    aboutFeaturesService.getAll().then(setFeatures).catch(console.error);
+    Promise.all([
+      aboutFeaturesService.getAll(),
+      getAboutPageSettings(),
+    ]).then(([feats, settings]) => {
+      setFeatures(feats);
+      setPageSettings(settings);
+    }).catch(console.error);
   }, []);
 
   if (!features.length) return null;
+
+  const sectionTitle = isAr
+    ? (pageSettings?.featuresTitleAr || 'لماذا تختار وحي أكاديمي ؟')
+    : (pageSettings?.featuresTitleEn || 'Why Choose Wahy Academy?');
 
   return (
     <section className="bg-[#0F3D36] py-16 shadow-[0_4px_24px_rgba(0,0,0,0.04)] relative z-20">
@@ -34,7 +45,7 @@ export default function AboutFeatures() {
           <div className="flex items-center justify-center gap-4 mb-4">
             <div className="h-[1px] w-12 bg-[#C8A97E]/50" />
             <h2 className="text-white text-2xl font-bold">
-              {isAr ? 'لماذا تختار وحي أكاديمي ؟' : 'Why Choose Wahy Academy?'}
+              {sectionTitle}
             </h2>
             <div className="h-[1px] w-12 bg-[#C8A97E]/50" />
           </div>

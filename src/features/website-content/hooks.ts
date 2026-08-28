@@ -4,6 +4,8 @@ import {
   getHero,
   getAbout,
   getStatistics,
+  getStatisticsHeader,
+  getHomeSectionHeaders,
   getCTA,
   getFooter,
   getContactInfo,
@@ -18,6 +20,8 @@ export const QUERY_KEYS = {
   FEATURES: ['features'],
   ABOUT: ['about'],
   STATISTICS: ['statistics'],
+  STATISTICS_HEADER: ['statisticsHeader'],
+  HOME_SECTIONS: ['homeSections'],
   CTA: ['cta'],
   FOOTER: ['footer'],
   CONTACT_INFO: ['contactInfo'],
@@ -39,6 +43,12 @@ export const useAbout = () =>
 
 export const useStatistics = () =>
   useQuery({ queryKey: QUERY_KEYS.STATISTICS, queryFn: getStatistics, staleTime: 1000 * 60 * 5 });
+
+export const useStatisticsHeader = () =>
+  useQuery({ queryKey: QUERY_KEYS.STATISTICS_HEADER, queryFn: getStatisticsHeader, staleTime: 1000 * 60 * 5 });
+
+export const useHomeSectionHeaders = () =>
+  useQuery({ queryKey: QUERY_KEYS.HOME_SECTIONS, queryFn: getHomeSectionHeaders, staleTime: 1000 * 60 * 5 });
 
 export const useCTA = () =>
   useQuery({ queryKey: QUERY_KEYS.CTA, queryFn: getCTA, staleTime: 1000 * 60 * 5 });

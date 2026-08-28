@@ -11,6 +11,8 @@ import { ImageUploader } from '@/shared/components/upload/ImageUploader';
 const mockUser = { id: 'admin1', name: 'Admin User' };
 
 const aboutSchema = z.object({
+  subtitleAr: z.string().optional(),
+  subtitleEn: z.string().optional(),
   titleAr: z.string().min(1, 'Required'),
   titleEn: z.string().min(1, 'Required'),
   descriptionAr: z.string().min(1, 'Required'),
@@ -35,6 +37,10 @@ export const AboutForm: React.FC = () => {
 
   const { register, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm<AboutFormValues>({
     resolver: zodResolver(aboutSchema),
+    defaultValues: {
+      subtitleAr: 'من نحن',
+      subtitleEn: 'About Us',
+    },
   });
 
   const imageValue = watch('image');
@@ -43,9 +49,12 @@ export const AboutForm: React.FC = () => {
     const loadData = async () => {
       const data = await getAbout();
       if (data) {
-
         setOriginalData(data);
-        reset(data);
+        reset({
+          ...data,
+          subtitleAr: data.subtitleAr || 'من نحن',
+          subtitleEn: data.subtitleEn || 'About Us',
+        });
       }
       setLoading(false);
     };
@@ -75,6 +84,15 @@ export const AboutForm: React.FC = () => {
 
       <form className="space-y-6">
         <div className="grid grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Subtitle Badge (Ar) — شارة القسم (عربي)</label>
+            <input {...register('subtitleAr')} dir="rtl" placeholder="من نحن" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Subtitle Badge (En) — شارة القسم (إنجليزي)</label>
+            <input {...register('subtitleEn')} placeholder="About Us" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" />
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700">Title (Ar)</label>
             <input {...register('titleAr')} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border" />

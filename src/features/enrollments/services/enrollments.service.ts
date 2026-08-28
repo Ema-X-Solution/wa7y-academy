@@ -29,13 +29,16 @@ export const submitEnrollment = async (data: Omit<CourseEnrollment, 'id' | 'stat
     coursePrice: Number(data.coursePrice) || 0,
     courseCurrency: data.courseCurrency || 'ر.س',
     fullName: data.fullName || '',
+    age: data.age || '',
     email: data.email || '',
     phone: data.phone || '',
+    state: data.state || '',
     country: data.country || '',
     city: data.city || '',
     preferredTime: data.preferredTime || '',
     notes: data.notes || '',
     status: 'pending' as EnrollmentStatus,
+    enrollmentType: data.enrollmentType || 'full',
     createdAt: new Date().toISOString(),
   };
 

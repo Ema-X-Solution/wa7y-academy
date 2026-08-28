@@ -45,6 +45,14 @@ export interface AboutCTAContent {
 
 export interface AboutPageDocument extends AboutHeroContent, AboutStoryContent, AboutManagementContent, AboutCTAContent {
   id?: string;
+  featuresTitleAr?: string;
+  featuresTitleEn?: string;
+  timelineTitleAr?: string;
+  timelineTitleEn?: string;
+  statisticsTitleAr?: string;
+  statisticsTitleEn?: string;
+  methodologyTitleAr?: string;
+  methodologyTitleEn?: string;
 }
 
 export interface BaseAboutItem {
