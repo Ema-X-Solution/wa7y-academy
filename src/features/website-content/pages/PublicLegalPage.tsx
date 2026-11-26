@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import { ShieldCheck, FileText, CheckCircle2 } from 'lucide-react';
 import { useLanguageStore } from '@/shared/store/language.store';
@@ -37,9 +37,14 @@ export default function PublicLegalPage({ type }: Props) {
 
   return (
     <>
-      <Helmet>
-        <title>{title || (isPrivacy ? 'سياسة الخصوصية' : 'الشروط والأحكام')} - {isAr ? 'وحي أكاديمي' : 'Wahy Academy'}</title>
-      </Helmet>
+      <SeoHead
+        titleAr={content?.titleAr || (isPrivacy ? 'سياسة الخصوصية' : 'الشروط والأحكام')}
+        titleEn={content?.titleEn || (isPrivacy ? 'Privacy Policy' : 'Terms & Conditions')}
+        descriptionAr={content?.subtitleAr || (isPrivacy ? 'سياسة الخصوصية وحماية البيانات في وحي أكاديمي' : 'الشروط والأحكام الخاصة بأكاديمية وحي')}
+        descriptionEn={content?.subtitleEn || (isPrivacy ? 'Privacy Policy for Wahy Academy' : 'Terms and Conditions for Wahy Academy')}
+        language={language}
+        url={isPrivacy ? '/privacy' : '/terms'}
+      />
 
       {/* Header Banner */}
       <div className="bg-[#0F3D36] text-white pt-28 pb-14">

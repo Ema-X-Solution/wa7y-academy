@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import {
   Star, Clock, BookOpen, GraduationCap, Globe, Award, Video, ShieldCheck,
@@ -113,11 +113,27 @@ export default function PublicCourseDetailPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{title} - {isAr ? 'وحي أكاديمي' : 'Wahy Academy'}</title>
-        <meta name="description" content={description} />
-        <html lang={language} dir={isAr ? 'rtl' : 'ltr'} />
-      </Helmet>
+      <SeoHead
+        titleAr={course.titleAr}
+        titleEn={course.titleEn}
+        descriptionAr={course.shortDescriptionAr}
+        descriptionEn={course.shortDescriptionEn}
+        image={course.featuredImage || undefined}
+        url={`/programs/${course.slug || course.id}`}
+        type="article"
+        language={language}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: title,
+          description,
+          provider: {
+            '@type': 'EducationalOrganization',
+            name: 'Wahy Academy',
+            sameAs: 'https://wahyacademy.online',
+          },
+        }}
+      />
 
       {/* Breadcrumb Header */}
       <div className="bg-[#0F3D36] border-b border-white/10 pt-24 pb-4">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Clock, Send, Loader2, CheckCircle2, MessageSquare, Globe } from 'lucide-react';
 import { useLanguageStore } from '@/shared/store/language.store';
@@ -58,10 +58,20 @@ export default function PublicContactPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{isAr ? 'اتصل بنا - وحي أكاديمي' : 'Contact Us - Wahy Academy'}</title>
-        <meta name="description" content={isAr ? 'تواصل مع فريق أكاديمية وحي للقرآن الكريم والعلوم الشرعية' : 'Get in touch with Wahy Academy'} />
-      </Helmet>
+      <SeoHead
+        titleAr="اتصل بنا"
+        titleEn="Contact Us"
+        descriptionAr="تواصل مع فريق أكاديمية وحي للقرآن الكريم والعلوم الشرعية للاستفسار عن الدورات والتسجيل."
+        descriptionEn="Get in touch with Wahy Academy for course inquiries, registration, and support."
+        language={language}
+        url="/contact"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'ContactPage',
+          name: isAr ? 'اتصل بنا - وحي أكاديمي' : 'Contact Us - Wahy Academy',
+          url: 'https://wahyacademy.online/contact',
+        }}
+      />
 
       {/* Hero Header */}
       <div className="bg-[#0F3D36] text-white pt-28 pb-16 relative overflow-hidden">

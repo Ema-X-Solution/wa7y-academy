@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { BookOpen, Award, Users, CheckCircle2, ChevronLeft } from 'lucide-react';
@@ -60,18 +60,20 @@ export default function PublicProgramsPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{isAr ? 'البرامج والدورات - وحي أكاديمي' : 'Programs & Courses - Wahy Academy'}</title>
-        <meta
-          name="description"
-          content={
-            isAr
-              ? 'تصفح البرامج والدورات التعليمية المتكاملة لحفظ وفهم كتاب الله في وحي أكاديمي'
-              : 'Explore educational programs and courses for Quran memorization at Wahy Academy'
-          }
-        />
-        <html lang={language} dir={isAr ? 'rtl' : 'ltr'} />
-      </Helmet>
+      <SeoHead
+        titleAr="البرامج والدورات"
+        titleEn="Programs & Courses"
+        descriptionAr="تصفح البرامج والدورات التعليمية المتكاملة لحفظ وفهم كتاب الله في وحي أكاديمي، دورات فردية وجماعية أونلاين."
+        descriptionEn="Explore educational programs and courses for Quran memorization and Islamic studies at Wahy Academy."
+        language={language}
+        url="/programs"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: isAr ? 'برامج ودورات وحي أكاديمي' : 'Wahy Academy Programs & Courses',
+          url: 'https://wahyacademy.online/programs',
+        }}
+      />
 
       {/* Hero Banner Header matching screenshot */}
       <section className="relative bg-[#0F3D36] py-20 overflow-hidden text-white">

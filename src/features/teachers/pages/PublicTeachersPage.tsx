@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import { useLanguageStore } from '@/shared/store/language.store';
 import { getTeachers } from '../services';
@@ -59,18 +59,14 @@ export default function PublicTeachersPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{isAr ? 'الكادر التعليمي - وحي أكاديمي' : 'Our Teachers - Wahy Academy'}</title>
-        <meta
-          name="description"
-          content={
-            isAr
-              ? 'تعرف على نخبة المعلمين والمحفظين المعتمدين في وحي أكاديمي'
-              : 'Meet our team of qualified Quran teachers and instructors at Wahy Academy'
-          }
-        />
-        <html lang={language} dir={isAr ? 'rtl' : 'ltr'} />
-      </Helmet>
+      <SeoHead
+        titleAr="الكادر التعليمي"
+        titleEn="Our Teachers"
+        descriptionAr="تعرف على نخبة المعلمين والمحفظين المعتمدين في وحي أكاديمي لتعليم القرآن الكريم والعلوم الشرعية."
+        descriptionEn="Meet our team of qualified Quran teachers and certified instructors at Wahy Academy."
+        language={language}
+        url="/teachers"
+      />
 
       {/* Hero Header */}
       <section className="relative bg-[#0F3D36] py-20 overflow-hidden">

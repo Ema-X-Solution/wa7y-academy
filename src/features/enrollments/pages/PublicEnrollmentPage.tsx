@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import SeoHead from '@/shared/components/seo/SeoHead';
 import { motion } from 'framer-motion';
 import { CheckCircle2, ShieldCheck, PhoneCall, Mail, User, MapPin, Clock, BookOpen, Send, Loader2, Calendar } from 'lucide-react';
 import { useLanguageStore } from '@/shared/store/language.store';
@@ -109,9 +109,14 @@ export default function PublicEnrollmentPage() {
 
   return (
     <>
-      <Helmet>
-        <title>{isAr ? 'التسجيل في الدورات والبرامج - وحي أكاديمي' : 'Enroll in Courses - Wahy Academy'}</title>
-      </Helmet>
+      <SeoHead
+        titleAr="التسجيل في الدورات والبرامج"
+        titleEn="Enroll in Courses"
+        descriptionAr="سجّل الآن في دورات وبرامج وحي أكاديمي لتحفيظ القرآن الكريم أو احجز حصتك التجريبية المجانية."
+        descriptionEn="Enroll in Wahy Academy Quran memorization courses or book your free trial lesson today."
+        language={language}
+        url="/enroll"
+      />
 
       {/* Header Banner */}
       <div className="bg-[#0F3D36] text-white pt-28 pb-12">
